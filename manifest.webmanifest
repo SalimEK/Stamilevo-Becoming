@@ -1,0 +1,24 @@
+{
+  "name": "Becoming",
+  "short_name": "Becoming",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6f0fe",
+  "theme_color": "#e6f0fe",
+  "description": "Your life, intentionally lived.",
+  "icons": [
+    {
+      "src": "./assets/becoming-circle-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/becoming-circle-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
