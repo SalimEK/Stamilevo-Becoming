@@ -56,6 +56,6 @@ Becoming is intended for adults aged 18 or older with legal capacity. We do not 
 
 Salim El Khoury is the proprietor. For privacy-related questions, use the maintainer contact route via the [official repository](https://github.com/SalimEK/Becoming), without posting personal details, records, health files or backup copies publicly. Request a private channel for sensitive matters.
 
-## Independent transfer from Praxis
+## Independent application records
 
-When you explicitly select a transfer from Praxis, Becoming reads the source backup or same-origin Praxis data and copies only growth records, journals, reviews, and linked habits and actions to its own storage. It does not modify Praxis or maintain synchronization. No unrelated organizer lists, calendar registrations, or Praxis licence acceptance are transferred.
+Becoming does not retrieve or import records from other apps. Backup restoration accepts Becoming backups only.

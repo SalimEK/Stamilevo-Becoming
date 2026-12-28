@@ -46,3 +46,5 @@ for (const url of [mark,touchIcon,...manifest.icons.map(x => x.src)]) {
 assert.ok(worker.includes('./assets/Becoming-Legal-Package.pdf'), 'the legal PDF is cached offline');
 assert.ok(read('.github/workflows/pages.yml').includes('assets/Becoming-Legal-Package.pdf'), 'the legal PDF is published');
 console.log('PASS: versions, scope and startup content policy match the release');
+
+assert(worker.includes('./assets/becoming-wordmark.svg'));assert(read('.github/workflows/pages.yml').includes('assets/becoming-wordmark.svg'));assert(read('app.js').includes('becoming-wordmark.svg')&&read('app.js').includes('becoming-brand-title'));

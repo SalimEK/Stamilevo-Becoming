@@ -3123,7 +3123,8 @@ function sectionHeader(title,subtitle,bubble){
   var controls=view==='Becoming'
     ?'<div class="becoming-header-tools"><button type="button" class="section-home becoming-settings" data-go="Settings" aria-label="Settings" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h5l.6 2.8 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.6 2.8h-5l-.6-2.8-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.3 9.6l2.5-4.3 2.6.9 1.5-.9z"/><circle cx="12" cy="12" r="3.3"/></svg></button>'+home+'</div>'
     :home;
-  return '<div class="hh section-header"><h1>'+((view==='Becoming'&&bPage==='dashboard')?'<img class="becoming-brand-mark" src="./assets/becoming-circle-mark.svg" alt="">':'')+((view==='Becoming'&&bPage==='dashboard')?'<span class="becoming-wordmark">'+esc(title)+'</span>':esc(title))+'</h1>'+controls+
+  var branding=view==='Becoming'&&bPage==='dashboard';
+  return '<div class="hh section-header becoming-section-header'+(branding?' becoming-root-header':'')+'"><h1'+(branding?' class="becoming-brand-title"':'')+'>'+ (branding?'<img class="becoming-brand-mark" src="./assets/becoming-circle-mark.svg" width="42" height="42" alt=""><img class="becoming-wordmark-image" src="./assets/becoming-wordmark.svg" width="152" alt="Becoming">':esc(title))+'</h1>'+controls+
     '<p class="tag section-subtitle">'+esc(subtitle)+'</p>'+(bubble||'')+'</div>';
 }
 function settingsReturnButton(){return settingsReturnBecoming&&!privacyHidden?'<button type="button" class="bk becoming-return" data-return-becoming>‹ Back to Becoming</button>':''}
@@ -3146,47 +3147,10 @@ function placeholder(k){
  if(demoMode)return '<div class="sv settings-page">'+sectionHeader('Settings','Demo mode · Sample data only.')+settingsReturnButton()+
    '<div class="wc"><h3>Demo mode</h3><p class="hp">Personal data and backups aren’t available here.</p><button type="button" class="settings-action" data-demo-exit>Exit demo</button></div>'+praxisTourSettings()+'</div>';
  return '<div class="sv settings-page">'+sectionHeader('Settings','Your independent personal-growth app.')+settingsReturnButton()+privacySettings()+praxisTourSettings()+'<div class="wc"><h3>Legal</h3><button type="button" class="settings-action" data-praxis-legal>Legal documents &amp; acceptance history</button></div><div class="wc praxis-update-settings" data-praxis-update-settings></div>'+
-   (privacyHidden?'<div class="wc"><p class="hp">Reveal your records above to access personal settings and backups.</p></div></div>':'<div class="wc">'+backupSettings()+'</div><div class="wc"><h3>Storage</h3>'+storageSettings()+'</div>'+transferSettings()+growthSettings()+lookupSettings()+calCleanupSettings()+'</div>')
+   (privacyHidden?'<div class="wc"><p class="hp">Reveal your records above to access personal settings and backups.</p></div></div>':'<div class="wc">'+backupSettings()+'</div><div class="wc"><h3>Storage</h3>'+storageSettings()+'</div>'+growthSettings()+lookupSettings()+calCleanupSettings()+'</div>')
 }
 
-function transferSettings(){return '<div class="wc"><h3>Transfer from Praxis</h3><p class="hp">Copy your Becoming history, goals, journals, reviews and linked habits or actions. Nothing in Praxis is changed. A copy is independent, not synced. If the same-device copy cannot find your record, export Praxis’s JSON backup and import it here.</p><button class="settings-action" data-a="copy-praxis">Copy from Praxis on this device</button><label class="settings-action settings-restore"><span>Import Praxis JSON backup</span><input type="file" id="import-praxis" accept="application/json,.json"></label></div>'}
 function growthSettings(){return '<div class="wc"><h3>Growth habits &amp; actions</h3><p class="hp">Independent routines and actions linked to your goals and logged sessions.</p><button class="settings-action" data-go="Habits">Growth habits</button><button class="settings-action" data-go="To-do">Growth actions</button></div>'}
-function projectBecoming(source){
- validState(source,true);
- if(!source.becoming&&!Object.keys(source.reviews||{}).length)throw Error('No Becoming records were found in this Praxis backup.');
- var clone=x=>JSON.parse(JSON.stringify(x)),out=freshStore(),data=clone(source.becoming||bEmpty()),hids=new Set(Object.values(data.habitLinks)),tids=new Set();
- Object.values(data.credits).forEach(c=>hids.add(c.habitId));
- data.journeys.forEach(j=>j.objectives.forEach(o=>{if(o.source==='habit')hids.add(o.link);if(o.source==='task')tids.add(o.link)}));
- out.reviews=clone(source.reviews||{});Object.values(out.reviews).forEach(r=>{if(r.taskId)tids.add(r.taskId)});
- if(data.journal?.periods)Object.values(data.journal.periods).forEach(x=>{if(x.taskId)tids.add(x.taskId)});
- out.becoming=data;
- out.habits=clone(source.habits.filter(h=>hids.has(h.id)));
- out.lists['To-do']=clone(source.lists['To-do'].filter(t=>tids.has(t.id)));
- out.cats=Array.from(new Set(out.cats.concat(out.habits.map(h=>h.cat).filter(Boolean))));
- out.taskCategories=(source.taskCategories||[]).filter(x=>out.lists['To-do'].some(t=>todoCategoryKey(t.taskCategory)===todoCategoryKey(x)));
- // Calendar registrations are never copied from the old app.
- Object.entries(source.log).forEach(([id,log])=>{if(hids.has(id))out.log[id]=clone(log)});
- return validState(out);
-}
-function applyPraxisTransfer(source){
- try{
-  var incoming=projectBecoming(source),count=Object.values(incoming.becoming.records).reduce((n,list)=>n+list.length,0);
-  if(!confirm('Copy '+count+' growth records, '+incoming.becoming.journeys.length+' journeys, journal and review history, '+incoming.habits.length+' linked habits and '+incoming.lists['To-do'].length+' linked actions? '+(hasBackupRecords()?'This replaces the current Becoming records after saving a local recovery snapshot. Export a backup first if you need both copies. ':'')+'Praxis is not modified.'))return;
-  if(!writeState(incoming,true))throw Error(storageIssue||'Could not save the transfer.');
-  bReset();render();alert('Transfer complete. Your Becoming data is now independent. Export a fresh Becoming backup.');
- }catch(e){alert(e.message||'Transfer could not be completed.')}
-}
-function copyPraxis(){
- if(demoMode||privacyHidden)return;
- try{var raw=localStorage.getItem('daywell_v4');if(raw===null)throw Error('Praxis records are unavailable in this browser. Export a Praxis JSON backup and use Import above.');applyPraxisTransfer(JSON.parse(raw))}
- catch(e){alert(e.message)}
-}
-function importPraxisFile(file){
- if(demoMode||privacyHidden)return;
- if(file.size>20*1024*1024){alert('The file is too large.');return}
- var reader=new FileReader();reader.onerror=()=>alert('Could not read this file.');reader.onload=()=>{try{var p=JSON.parse(reader.result);if(!['Daywell','Praxis'].includes(p.app)||p.schemaVersion!==4)throw Error('Choose a current Praxis JSON backup.');applyPraxisTransfer(p.data)}catch(e){alert(e.message)}};reader.readAsText(file)
-}
-
 function downloadFile(data,name){
   var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -3495,7 +3459,7 @@ function settingsAct(a){
     render();document.querySelector('[data-a="'+a+'"]')?.focus({preventScroll:true});return
   }
   if(privacyHidden)return;
-  if(a==='copy-praxis')copyPraxis();else if(a==='export')exportBackup();else if(a==='confirm-copy')confirmBackupCopy();else if(a==='prior-backup')recoveryDownload(true);else if(a==='raw-recovery')recoveryDownload(false);}
+  if(a==='export')exportBackup();else if(a==='confirm-copy')confirmBackupCopy();else if(a==='prior-backup')recoveryDownload(true);else if(a==='raw-recovery')recoveryDownload(false);}
 
 var homeListWasScrollable=new WeakMap();
 function refreshHomeOverflow(){
@@ -3774,7 +3738,7 @@ function validReminderFields(x,habit){
   if(habit&&x.calendarWeekday!==undefined&&x.calendarWeekday!==null&&(!Number.isInteger(x.calendarWeekday)||x.calendarWeekday<0||x.calendarWeekday>6))return false;
   return true
 }
-function validState(d,sourcePraxis) {
+function validState(d) {
   var hb=['daily','weekdays','weekly','monthly','interval'],slots=['morning','afternoon','evening','night'];
   function optionalText(o,k){return o[k]===undefined||typeof o[k]==='string'}
   function optionalDay(o,k){return o[k]===undefined||o[k]===''||validDay(o[k])}
@@ -3801,7 +3765,7 @@ function validState(d,sourcePraxis) {
     })
   });
   if(!ok||!validPurchaseTypes(d.purchaseCustomTypes)||!validTodoCategories(d.taskCategories)||!noteOptionsValid(d.noteCategories,noteDefaultCategories())||!validCalendarLinks(d.calendarLinks)||(d.reviews!==undefined&&!validReviews(d.reviews))||(d.becoming!==undefined&&!validBecoming(d.becoming)))throw Error('Backup contains invalid Becoming records. Existing data was not replaced.');
-  if(!sourcePraxis&&['Events','Medicine','Groceries','Notes'].some(k=>d.lists[k].length))throw Error('This backup contains unrelated organizer records. Use the Praxis import option.');
+  if(['Events','Medicine','Groceries','Notes'].some(k=>d.lists[k].length))throw Error('This backup contains unrelated organizer records. This app restores only its own backups.');
   return d
 }
 function prepareBackup(p){
@@ -5974,7 +5938,6 @@ if(typeof window.addEventListener==='function')window.addEventListener('resize',
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||!t.dataset.a)return;var a=t.dataset.a,i=t.dataset.i;
   if(a!=='hdel'&&a!=='gd'&&dar)dar=null;
   if(view==='wiz')wact(a,i);else if(view==='Habits')act(a,i,t.dataset.s);else if(LK.indexOf(view)>-1){if(a!=='ga')gact(a,i)}else if(view==='Settings')settingsAct(a);else if(view==='Becoming')reviewAct(a);else if(view==='home'){if(a==='ht')act('homeTick',i);else gact(a,i)}});
-document.addEventListener('change',function(e){if(e.target.id==='import-praxis'&&e.target.files?.[0]){var file=e.target.files[0];e.target.value='';importPraxisFile(file)}});
 document.addEventListener('change',function(e){if(e.target.id==='restore'&&e.target.files&&e.target.files[0]){var file=e.target.files[0];e.target.value='';restoreBackup(file)}});
 document.addEventListener('change',function(e){
   if(view==='wiz'&&dr&&e.target.id==='wr'){dr.reminder=e.target.value;render()}else if(view==='wiz'&&dr&&e.target.id==='wt'&&dr.reminder){dr.time=e.target.value;render()}

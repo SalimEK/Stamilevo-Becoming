@@ -2,9 +2,9 @@
 
 An independent, offline-first personal growth app by Salim El Khoury, extracted from Praxis Build 106. Includes meditation, fitness, nutrition, wellbeing, self-development, relationships, cognitive practice, goals, journaling and insights. All records are stored locally; no account or backend.
 
-## Transfer existing records
+## Independent data
 
-Open Becoming → Settings → Transfer from Praxis. Select **Copy from Praxis on this device** when both apps can access the same browser origin, or export a Praxis JSON backup and select **Import Praxis JSON backup**. Transfer requires confirmation, validates all records and copies growth records, journal/reviews and their linked habits/actions. The original Praxis database is not edited. Subsequent records and backups are independent. A prior Becoming snapshot is retained when replacing data. The app does not automatically import unrelated organizer records.
+Becoming stores its records separately. Use Settings → Backup & restore to export and restore Becoming JSON backups. It does not copy or import records from other apps.
 
 ## Development
 

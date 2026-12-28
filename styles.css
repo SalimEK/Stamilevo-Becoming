@@ -1969,3 +1969,16 @@ h1{background:linear-gradient(90deg,#2F6FE4,#7C5CE0);-webkit-background-clip:tex
 :root:has(#app.becoming-settings-context) .praxis-legal :is(button,.praxis-legal-brand){background:#365b80;color:#fff}
 :root:has(#app.becoming-settings-context) .praxis-legal :is(.praxis-legal-card,.praxis-acceptance-entry,details){background:#fff;border-color:#d5e2f4}
 :root:has(#app.becoming-settings-context) .praxis-legal a{color:#365b80}
+
+/* Build 3: explicit raised-pearl wordmark paths for consistent iOS rendering.
+   The brand icon, wordmark and controls share one centred header row. */
+#app:not(.fit) .becoming-section-header{align-items:center;column-gap:8px;row-gap:3px;border-bottom:0!important;padding-bottom:0!important;box-shadow:none!important}
+#app:not(.fit) .becoming-section-header::before,#app:not(.fit) .becoming-section-header::after{content:none!important}
+#app:not(.fit) .becoming-section-header h1{margin:0;align-self:center;min-width:0;line-height:1.16}
+#app:not(.fit) .becoming-root-header{grid-template-columns:minmax(0,1fr) auto;min-height:48px}
+#app:not(.fit) .becoming-root-header .becoming-brand-title{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-height:48px;line-height:normal}
+.becoming-root-header .becoming-brand-mark{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;margin:0}
+.becoming-root-header .becoming-wordmark-image{display:block;flex:0 1 auto;max-width:100%;width:clamp(126px,38vw,152px);height:auto;object-fit:contain;overflow:visible}
+.becoming-section-header .becoming-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0;height:44px}
+.becoming-section-header .section-home{margin:0;align-self:center;display:grid;place-items:center}
+@media(max-width:360px){.becoming-root-header .becoming-brand-mark{flex-basis:36px;width:36px;height:36px}.becoming-root-header .becoming-wordmark-image{width:clamp(116px,36vw,134px)}.becoming-section-header .becoming-header-tools{gap:0}.becoming-section-header .section-home{width:38px}}
