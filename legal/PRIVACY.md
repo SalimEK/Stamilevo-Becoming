@@ -1,8 +1,8 @@
 # Becoming — Privacy Notice
 
-Version 1.0 • Effective 28 December 2026
+Version 1.1 • Effective 28 December 2026
 
-Becoming, is provided by Salim El Khoury. Its current design keeps personal app records locally on the device rather than in a Becoming cloud account. This notice explains both that design and its limitations.
+Becoming is provided by Salim El Khoury. Its current design keeps personal app records locally on the device rather than in a Becoming cloud account. This notice explains both that design and its limitations.
 
 ## 1. Information you enter
 

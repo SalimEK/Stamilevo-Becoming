@@ -28,7 +28,7 @@ assert.ok(read('.github/workflows/pages.yml').includes(font.slice(2)), 'local wo
 const mark = './assets/becoming-circle-mark.svg';
 assert.ok(html.includes(mark), 'favicon references the brand mark');
 assert.ok(read('app.js').includes(mark), 'Home references the same brand mark');
-const touchIcon = './assets/becoming-circle-icon-180.png';
+const touchIcon = './assets/becoming-app-icon-180.png';
 assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="' + touchIcon + '"'), 'iPhone install icon is linked');
 assert.deepEqual(manifest.icons.map(x => x.sizes), ['192x192', '512x512']);
 for (const url of [mark,touchIcon,...manifest.icons.map(x => x.src)]) {
@@ -40,6 +40,7 @@ for (const url of [mark,touchIcon,...manifest.icons.map(x => x.src)]) {
     assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
     assert.equal(bytes.readUInt32BE(16), n);
     assert.equal(bytes.readUInt32BE(20), n);
+    assert.equal(bytes[25], 2, 'Becoming install icon is RGB, fully opaque without alpha');
   }
 }
 assert.ok(worker.includes('./assets/Becoming-Legal-Package.pdf'), 'the legal PDF is cached offline');

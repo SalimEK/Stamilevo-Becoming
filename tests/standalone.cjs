@@ -53,3 +53,21 @@ c.settingsAct('privacy-reveal-session');assert(!c.privacyHidden);assert(app.inne
 const personal=memory.get('becoming_v1');({c,app}=open('?demo=1'));assert(c.demoMode);assert(c.HS.becoming);assert.equal(memory.get('becoming_v1'),personal);
 assert.equal(memory.get('daywell_v4'),originalRaw);
 console.log('PASS full app JS boot, all seven pillar renders, explicit narrow transfer/cancellation/rollback, custom list rename/removal/preset protections, own backups, persistent private launch/session reveal, demo isolation.');
+
+const counts=Object.fromEntries(Object.entries(c.HS.becoming.records).map(([k,v])=>[k,v.length]));
+assert.equal(Object.values(counts).reduce((n,x)=>n+x,0),720);
+assert.equal(Object.values(counts).filter(n=>n>0).length,7);
+assert.equal(c.HS.becoming.journeys.length,5);
+const samplePersonal=memory.get('becoming_v1');
+const sampleMeal=c.HS.becoming.records.nutrition.find(r=>r.kind==='intake');
+sampleMeal.title='Changed demo-only title';assert(c.hsave());assert.equal(memory.get('becoming_v1'),samplePersonal);
+({c,app}=open());c.settingsAct('privacy-standard');let exported;c.downloadFile=(data,name)=>{exported={data:JSON.parse(JSON.stringify(data)),name}};
+c.exportBackup();assert(exported.name.startsWith('becoming-backup-'));assert.equal(exported.data.app,'Becoming');assert.equal(exported.data.schemaVersion,4);
+const backupBefore=memory.get('becoming_v1');const altered=JSON.parse(JSON.stringify(exported.data));altered.data.becoming.records.nutrition[0].title='Backup test';
+permit=false;c.restoreBackup({size:JSON.stringify(altered).length,text:JSON.stringify(altered)});assert.equal(memory.get('becoming_v1'),backupBefore);
+assert(prompts.at(-1).includes('Becoming will keep a local copy'));permit=true;
+c.restoreBackup({size:JSON.stringify(altered).length,text:JSON.stringify(altered)});
+assert.equal(JSON.parse(memory.get('becoming_v1_pre_restore')).raw,backupBefore);
+assert.equal(JSON.parse(memory.get('becoming_v1')).becoming.records.nutrition[0].title,'Backup test');
+assert.equal(memory.get('daywell_v4'),originalRaw);
+console.log('PASS: complete 720-record demo fixture; sample edits isolated, native Becoming export/restore/rollback verified.');

@@ -9,13 +9,13 @@
   "description": "Your life, intentionally lived.",
   "icons": [
     {
-      "src": "./assets/becoming-circle-icon-192.png",
+      "src": "./assets/becoming-app-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/becoming-circle-icon-512.png",
+      "src": "./assets/becoming-app-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

@@ -3268,7 +3268,7 @@ function restoreBackup(file){
       var growthCount=Object.values(incoming.becoming.records).reduce(function(n,list){return n+list.length},0);
       details+=' Becoming will be replaced with '+growthCount+' growth records and '+incoming.becoming.journeys.length+' journeys from this backup.';
     }
-    if(!confirm('Replace the records on this device with '+count+' records from the backup? Praxis will keep a local copy of the prior data when available.'+details))return;
+    if(!confirm('Replace the records on this device with '+count+' records from the backup? Becoming will keep a local copy of the prior data when available.'+details))return;
     if(!writeState(incoming,true)){alert(storageIssue);render();return}
     try{localStorage.removeItem(BK);localStorage.removeItem(BK+'-since');localStorage.removeItem(BK+'-pending')}catch(ignore){}
     noteBackupSince();pendingBackup='';view='Becoming';bReset();render();alert('Backup restored. Export a fresh copy and verify it in Files.')
@@ -4920,7 +4920,7 @@ function calSpecs(k,x){
 }
 function calFile(spec){
   var day=icsDate(spec.date),timed=!!spec.time;
-  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Praxis//Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Becoming//Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:becoming-'+spec.id+'@becoming.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),'SUMMARY:'+icsText(spec.name)];
   if(timed){lines.push('DTSTART:'+day+'T'+icsTime(spec.time));if(spec.end)lines.push('DTEND:'+icsDate(spec.endDate||spec.date)+'T'+icsTime(spec.end))}
   else lines.push('DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+icsDate(dk(addD(pd(spec.endDate||spec.date),1))));

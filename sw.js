@@ -4,7 +4,7 @@
 // A complete, coherent release waits until all old windows close OR a user
 // explicitly requests activation from the only open Praxis window.
 // Match these versioned asset URLs to index.html.
-const RELEASE = '1';
+const RELEASE = '2';
 const scope = new URL(self.registration.scope);
 const asset = path => new URL(path, scope).href;
 // Keep the original cache prefix so this release can retire the previous cache.
@@ -12,14 +12,14 @@ const PREFIX = 'becoming-shell:' + scope.href + ':';
 const CACHE = PREFIX + RELEASE;
 const HOME = asset('./');
 const INDEX = asset('./index.html');
-const CSS = asset('./styles.css?v=1');
-const APP = asset('./app.js?v=1');
-const LEGAL = asset('./legal.js?v=1');
-const TEXTS = asset('./legal-texts.js?v=1');
+const CSS = asset('./styles.css?v=2');
+const APP = asset('./app.js?v=2');
+const LEGAL = asset('./legal.js?v=2');
+const TEXTS = asset('./legal-texts.js?v=2');
 const LEGAL_PDF = asset('./assets/Becoming-Legal-Package.pdf');
-const CLASSICS=asset('./assets/praxis-classics.js?v=1');
+const CLASSICS=asset('./assets/praxis-classics.js?v=2');
 const ASSETS = new Set([CLASSICS, CSS, APP, LEGAL, TEXTS, LEGAL_PDF, asset('./manifest.webmanifest'), asset('./assets/praxis-wordmark.ttf'), asset('./assets/becoming-wordmark.ttf'),
-  asset('./assets/becoming-circle-mark.svg'), asset('./assets/becoming-circle-icon-180.png'), asset('./assets/becoming-circle-icon-192.png'), asset('./assets/becoming-circle-icon-512.png')]);
+  asset('./assets/becoming-circle-mark.svg'), asset('./assets/becoming-app-icon-180.png'), asset('./assets/becoming-app-icon-192.png'), asset('./assets/becoming-app-icon-512.png')]);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -28,7 +28,7 @@ self.addEventListener('install', event => {
       await cache.addAll([HOME, INDEX, ...ASSETS].map(url => new Request(url, { cache: 'reload' })));
       for (const url of [HOME, INDEX]) {
         const html = await (await cache.match(url)).text();
-        if (!html.includes('./assets/praxis-classics.js?v=1') || !html.includes('./styles.css?v=1') || !html.includes('./app.js?v=1') || !html.includes('./legal.js?v=1') || !html.includes('./legal-texts.js?v=1') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
+        if (!html.includes('./assets/praxis-classics.js?v=2') || !html.includes('./styles.css?v=2') || !html.includes('./app.js?v=2') || !html.includes('./legal.js?v=2') || !html.includes('./legal-texts.js?v=2') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
           throw new Error('Praxis release has not finished propagating.');
         }
       }

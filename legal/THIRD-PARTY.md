@@ -1,12 +1,12 @@
 # Becoming — Third-Party Notices
 
-Version 1.0 • Effective 28 December 2026
+Version 1.1 • Effective 28 December 2026
 
 The Becoming proprietary licence does not replace, narrow or claim ownership of the following independent materials and rights. The applicable upstream terms prevail for third-party components.
 
-## Lora font derivative
+## Lora typeface
 
-The self-hosted Becoming wordmark font at assets/praxis-wordmark.ttf is a renamed subset/modification of Lora. Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". It is licensed under the SIL Open Font License, Version 1.0. The distributed font and its derivatives remain subject to that licence; the font alone may not be sold, other OFL conditions apply, and the Reserved Font Name is protected as specified in the upstream terms.
+The primary wordmark font at assets/becoming-wordmark.ttf is the full Lora Bold typeface. The companion assets/praxis-wordmark.ttf is a renamed subset/modification of Lora, retained for compatible shared interface code. Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". It is licensed under the SIL Open Font License, Version 1.1. The distributed font and its derivatives remain subject to that licence; the font alone may not be sold, other OFL conditions apply, and the Reserved Font Name is protected as specified in the upstream terms.
 
 The complete original licence and copyright notice are included in assets/Lora-OFL.txt; [upstream font project](https://github.com/cyrealtype/Lora-Cyrillic); [SIL Open Font License](https://openfontlicense.org/). The OFL does not automatically licence Becoming itself or documents created using the font under the OFL.
 
@@ -23,6 +23,10 @@ FoodData Central is not a sponsor of Becoming. Reference values are approximate 
 The app includes prerecorded synthetic narration of Becoming's practice scripts. The Kokoro-82M text-to-speech model and its upstream voice resources are identified by their publisher as Apache License 2.0. The app bundles rendered audio cues, not the inference model weights, voicepack binaries or inference libraries. The model and upstream materials are not proprietary Becoming property.
 
 Upstream: [hexgrad/Kokoro-82M model card](https://huggingface.co/hexgrad/Kokoro-82M), [voice resources](https://huggingface.co/hexgrad/Kokoro-82M/tree/main/voices), [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Synthetic narration is not represented as a human performance, a celebrity voice, or an exclusive voice identity. Rights to the generated audio and scripts are reserved only insofar as legally held and protectable; no restriction is asserted over upstream tools or voices under their own terms.
+
+## Public-domain classical readings
+
+Becoming includes historical English translations of Marcus Aurelius, *Meditations* (George Long, 1862), and Seneca, *Moral Letters to Lucilius* (Richard M. Gummere, 1917–1925). The historical texts and source transcription contributions stated to be CC0 1.0 Universal are not proprietary Becoming material. The reading schedules and app presentation are separate. Source editions: [Meditations, Standard Ebooks](https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long) and [Moral Letters to Lucilius, Standard Ebooks](https://standardebooks.org/ebooks/seneca/moral-letters-to-lucilius/richard-m-gummere). Source editions and credit are also available in-app.
 
 ## Hosting, platform and external references
 

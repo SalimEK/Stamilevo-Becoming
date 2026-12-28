@@ -1,10 +1,10 @@
 # Becoming — Proprietary End-User Licence Agreement
 
-Version 1.0 • Effective 28 December 2026
+Version 1.1 • Effective 28 December 2026
 
 Copyright © 2026 Salim El Khoury. All rights in the proprietary portions reserved.
 
-**Read before use.** Becoming, is a personal organisation and general-wellbeing application. It is not a healthcare service, emergency system, medical device intended for clinical use, professional adviser, or guaranteed reminder service. This agreement does not replace mandatory rights under applicable law.
+**Read before use.** Becoming is a personal organisation and general-wellbeing application. It is not a healthcare service, emergency system, medical device intended for clinical use, professional adviser, or guaranteed reminder service. This agreement does not replace mandatory rights under applicable law.
 
 ## 1. Parties and acceptance
 
