@@ -66,8 +66,9 @@ assert(pearl.includes('fill="#F4F7FA"') && pearl.includes('fill="#26455f"'));
 assert(pearl.includes('fill="#66819D"') && pearl.includes('fill="#7890A8"'));
 assert(!/linearGradient|url\(#chrome\)|<filter|blur/i.test(pearl), 'wordmark has solid colors and no gradient or blur');
 assert.equal(manifest.background_color, '#C7DCF8', 'launch canvas matches theme color');
-assert(read('styles.css').includes('min-height:100dvh;background:#C7DCF8!important'), 'native status canvas uses the exact family color without a root gradient');
-assert(read('styles.css').includes('background:#C7DCF8 linear-gradient(180deg,#C7DCF8 0px,#C7DCF8 96px,#e6f0fe 156px)'), 'the full header is colored before the original body fade');
+assert(read('styles.css').includes('min-height:100dvh;background:#C7DCF8 linear-gradient(180deg,#C7DCF8 0px'), 'native status canvas keeps the exact family color as gradient fallback');
+assert(read('styles.css').includes('#e6f0fe 100%) no-repeat!important'), 'root gradient reaches the bottom inset in the body color');
+assert(/body\{\s*background:transparent!important/.test(read('styles.css')),'body is transparent to the single canvas');
 console.log('PASS: solid Pearl silver artwork, stale-artwork protection, launch color and continuous header-safe-area color');
 
 assert.equal(String(JSON.parse(read('version.json')).build),build);
@@ -77,6 +78,6 @@ assert(worker.includes('PRAXIS_GET_RELEASE')&&read('legal.js').includes('./versi
 console.log('PASS: independent network release metadata, reload identity and cache-busting updater published coherently');
 
 assert(html.includes('navigator.standalone===true')&&html.includes("classList.add('stamilevo-installed')"),'iOS installed-mode detection includes the native navigator fallback');
-assert(read('styles.css').includes(':root.stamilevo-installed{min-height:100dvh;background:#C7DCF8!important}'));
+assert(read('styles.css').includes(':root.stamilevo-installed{min-height:100dvh;background:#C7DCF8 linear-gradient(180deg,#C7DCF8 0px'));
 assert(html.includes('name="apple-mobile-web-app-status-bar-style" content="default"'),'status text remains dark');
-console.log('PASS: native status-area solid root, body-only fade and iOS standalone fallback');
+console.log('PASS: one continuous native status-area-to-bottom canvas and iOS standalone fallback');
