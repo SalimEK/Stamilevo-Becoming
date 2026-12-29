@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const releaseBuild=String(JSON.parse(read('version.json')).build),previousBuild=String(Number(releaseBuild)-1),olderBuild=String(Number(releaseBuild)-2);
 function updaterOnly(source){return source.slice(source.indexOf('// Detection stages a complete new worker cache'))}
 function fixture(source,{page=10,remote=11,activeBuild=null,waiting=false,registerNew=false,safeReason='',controller=true}={}){
  let reloads=0,updates=0,registrations=[],network=[],blocked=safeReason;
@@ -53,7 +54,7 @@ async function stagedWorker({staleUpdater=false}={}) {
  const scope='https://example.invalid/Stamilevo-Becoming/',prefix='becoming-shell:'+scope+':';
  const stores=new Map(),handlers={},fetched=[],replies=[],deleted=[];let skipped=0;
  const oldData=new Map([['saved-artifact','fixture']]);
- stores.set(prefix+'9',new Map());stores.set(prefix+'10',new Map());
+ stores.set(prefix+olderBuild,new Map());stores.set(prefix+previousBuild,new Map());
  stores.set('becoming-calendar-local-v1',oldData);stores.set('living-shell:fixture',new Map());
  const caches={async open(name){if(!stores.has(name))stores.set(name,new Map());const map=stores.get(name);
    return {async put(k,v){map.set(String(k),v.clone())},async match(k){return map.get(String(k))?.clone()},async delete(k){return map.delete(String(k))}};},
@@ -104,18 +105,18 @@ async function stagedWorker({staleUpdater=false}={}) {
  uncontrolled.click('[data-praxis-apply-update]');await uncontrolled.wait();assert.equal(uncontrolled.reloads(),1);
  console.log('PASS: no false latest on server/version failure, equal metadata confirms latest, and waiting update works even without an old controller');
  const sw=await stagedWorker();await sw.event('install');
- assert(sw.stores.has(sw.prefix+'9')&&sw.stores.has(sw.prefix+'10')&&sw.stores.has(sw.prefix+'11'));
- assert(sw.fetched.every(r=>r.release==='11'&&r.opts.cache==='reload'));
+ assert(sw.stores.has(sw.prefix+olderBuild)&&sw.stores.has(sw.prefix+previousBuild)&&sw.stores.has(sw.prefix+releaseBuild));
+ assert(sw.fetched.every(r=>r.release===releaseBuild&&r.opts.cache==='reload'));
  await sw.send('PRAXIS_GET_RELEASE',{type:'window',id:'outside',url:'https://example.invalid/Other/'});assert.equal(sw.replies.length,0);
- await sw.send('PRAXIS_GET_RELEASE');assert.equal(sw.replies.at(-1).type,'PRAXIS_RELEASE');assert.equal(sw.replies.at(-1).release,'11');
+ await sw.send('PRAXIS_GET_RELEASE');assert.equal(sw.replies.at(-1).type,'PRAXIS_RELEASE');assert.equal(sw.replies.at(-1).release,releaseBuild);
  await sw.send('PRAXIS_APPLY_UPDATE');assert.equal(sw.replies.at(-1).result,'activating');assert.equal(sw.skipped(),1);
- await sw.event('activate');assert(!sw.stores.has(sw.prefix+'9')&&!sw.stores.has(sw.prefix+'10'));
+ await sw.event('activate');assert(!sw.stores.has(sw.prefix+olderBuild)&&!sw.stores.has(sw.prefix+previousBuild));
  assert(sw.stores.has('becoming-calendar-local-v1')&&sw.stores.has('living-shell:fixture'));
  const nav=await sw.event('fetch',{request:{method:'GET',mode:'navigate',url:sw.scope+'?refresh=1'}});
- assert(nav.answered&&String(await nav.result.text()).includes('name="praxis-build" content="11"'));
+ assert(nav.answered&&String(await nav.result.text()).includes('name="praxis-build" content="'+releaseBuild+'"'));
  const version=await sw.event('fetch',{request:{method:'GET',mode:'cors',url:sw.scope+'version.json?check=fresh'}});
  assert.equal(version.answered,false,'version metadata is network-only even under an active worker');
  const broken=await stagedWorker({staleUpdater:true});await assert.rejects(broken.event('install'),/updater has not finished propagating/);
- assert(broken.stores.has(broken.prefix+'10')&&!broken.stores.has(broken.prefix+'11'));
- console.log('PASS: old worker cache survives staging and failed installation, guarded activation serves Build11, and unrelated app/calendar caches are untouched');
+ assert(broken.stores.has(broken.prefix+previousBuild)&&!broken.stores.has(broken.prefix+releaseBuild));
+ console.log('PASS: old worker cache survives staging and failed installation, guarded activation serves the new build, and unrelated app/calendar caches are untouched');
 })().catch(e=>{console.error(e);process.exitCode=1});

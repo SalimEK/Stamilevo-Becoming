@@ -12,7 +12,7 @@ Stamilevo: Becoming stores its records separately. Use Settings → Backup & res
 
 Run a local static HTTP server from this directory. After changing any Becoming module, run `node scripts/bundle-becoming.cjs`. Use `node scripts/bundle-legal.cjs` after changing legal documents; rebuild the legal PDF and embedded preview using the scripts. The Pages workflow packages runtime files only. Browser and device data are never included in the repository.
 
-Independent Build 11; original source and third-party attribution retained. Existing legal documents are adapted drafts, not legal advice.
+Independent Build 12; original source and third-party attribution retained. Existing legal documents are adapted drafts, not legal advice.
 
 ## Official links and compatibility
 

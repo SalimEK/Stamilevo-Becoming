@@ -54,3 +54,17 @@ assert.equal(JSON.parse(memory.get('becoming_v1_pre_restore')).raw,backupBefore)
 assert.equal(JSON.parse(memory.get('becoming_v1')).becoming.records.nutrition[0].title,'Backup test');
 assert.equal(memory.get('daywell_v4'),originalRaw);assert(!readKeys.includes('daywell_v4'));
 console.log('PASS: complete 720-record demo fixture; sample edits isolated, native Becoming export/restore/rollback verified.');
+
+const gearSha='ed5c50a175ddba100d4766e21ae1e116ada54730ae4b0ca95c7598e20b0697e2';
+const liveGear=()=>app.innerHTML.match(/<button type="button" class="section-home becoming-settings" data-go="Settings" aria-label="Settings" title="Settings">(<svg[\s\S]*?<\/svg>)<\/button>/)?.[1];
+c.view='Becoming';c.bPage='dashboard';c.render();
+assert.equal(require('node:crypto').createHash('sha256').update(liveGear()||'').digest('hex'),gearSha,'dashboard Settings wheel is exact Living prototype SVG');
+assert(app.innerHTML.includes('data-go="Home" aria-label="Home" title="Home"><svg width="24" height="24"'),'Home control remains the independent outline icon');
+c.bPage='meditation';c.render();
+assert.equal(require('node:crypto').createHash('sha256').update(liveGear()||'').digest('hex'),gearSha,'pillar heading uses the same prototype Settings wheel');
+const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+assert(css.includes('.becoming-header-tools .becoming-settings svg{width:28px;height:28px;transform:scale(1.16);overflow:visible;filter:drop-shadow(0 1.2px 1.3px rgba(28,49,78,.35))}'));
+assert(css.includes('.becoming-header-tools .section-home{flex:none;width:42px;height:44px}'),'full tap targets kept');
+assert(css.includes('.becoming-section-header .section-home{width:38px}'),'narrow header retains compact tap target');
+assert(28*1.16<38,'prototype gear remains inside the narrow control');
+console.log('PASS: Living prototype Settings SVG exact on dashboard and pillar headers; independent Home icon and existing phone tap targets preserved');
