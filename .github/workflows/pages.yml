@@ -41,7 +41,7 @@ jobs:
         working-directory: source
         run: |
           mkdir -p ../site/assets
-          cp index.html app.js styles.css sw.js manifest.webmanifest legal.js legal-texts.js ../site/
+          cp index.html app.js styles.css sw.js manifest.webmanifest legal.js legal-texts.js version.json ../site/
           cp assets/praxis-classics.js assets/Becoming-Legal-Package.pdf ../site/assets/
           cp assets/becoming-circle-mark.svg assets/becoming-app-icon-180.png assets/becoming-app-icon-192.png assets/becoming-app-icon-512.png assets/praxis-wordmark.ttf assets/becoming-wordmark.ttf assets/becoming-wordmark.svg assets/stamilevo-becoming-wordmark.svg assets/Lora-OFL.txt assets/praxis-mark.svg assets/praxis-icon-180.png assets/praxis-icon-192.png assets/praxis-icon-512.png assets/praxis-circle-mark.svg assets/praxis-circle-icon-180.png assets/praxis-circle-icon-192.png assets/praxis-circle-icon-512.png ../site/assets/
       - name: Upload static site

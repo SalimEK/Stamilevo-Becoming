@@ -1993,10 +1993,18 @@ h1{background:linear-gradient(90deg,#2F6FE4,#7C5CE0);-webkit-background-clip:tex
 
 
 /* Stamilevo family mastheads: approved Pearl silver with solid inner fill.
-   Hold the shared blue throughout safe-area padding, startup, and the complete
-   dashboard masthead before fading to Becoming’s existing body color. */
+   Keep the native status-area canvas solid and put the body gradient after it.
+   The dashboard masthead stays blue before fading to the original body color. */
 :root:has(#app .becoming-root-header),:root:has(#app .stamilevo-startup-brand),:root:has(#app.fit .stamilevo-brand-lockup){
- background:#e6f0fe linear-gradient(180deg,#C7DCF8 0px,#C7DCF8 calc(var(--praxis-top-clearance,env(safe-area-inset-top,0px)) + 96px),#e6f0fe calc(var(--praxis-top-clearance,env(safe-area-inset-top,0px)) + 156px)) no-repeat!important
+ min-height:100dvh;background:#C7DCF8!important
+}
+:root:has(#app .becoming-root-header) body,:root:has(#app .stamilevo-startup-brand) body,:root:has(#app.fit .stamilevo-brand-lockup) body{
+ background:#C7DCF8 linear-gradient(180deg,#C7DCF8 0px,#C7DCF8 96px,#e6f0fe 156px) no-repeat!important
+}
+/* Keep the native iOS status canvas solid even on older Home Screen WebKit. */
+@supports not selector(:has(*)){
+ :root.stamilevo-installed{min-height:100dvh;background:#C7DCF8!important}
+ :root.stamilevo-installed body{background:#C7DCF8 linear-gradient(180deg,#C7DCF8 0px,#C7DCF8 96px,#e6f0fe 156px) no-repeat!important}
 }
 .stamilevo-brand-lockup,.stamilevo-startup-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .stamilevo-startup-brand{padding:20px 12px 8px}

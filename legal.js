@@ -29,7 +29,18 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   if ('serviceWorker' in navigator) {
-    const register = () => navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg => window.PraxisUpdates?.connect(reg)).catch(() => window.PraxisUpdates?.registrationFailed());
+    const register = async () => {
+      try {
+        const scope=new URL('./',location.href), canonical=new URL('./sw.js',scope);
+        let existing=null;try{existing=await navigator.serviceWorker.getRegistration(scope.href);}catch(_){}
+        const worker=existing?.active||existing?.waiting||existing?.installing;
+        let reusable=false;
+        try{const script=new URL(worker.scriptURL);reusable=existing.scope===scope.href&&script.origin===canonical.origin&&script.pathname===canonical.pathname;}catch(_){}
+        // A versioned script URL is intentionally retained after a cache-busting update.
+        const reg=reusable?existing:await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        window.PraxisUpdates?.connect(reg);
+      }catch(_){window.PraxisUpdates?.registrationFailed();}
+    };
     if (document.readyState === 'complete') register();
     else window.addEventListener('load',register,{once:true});
   }
@@ -253,9 +264,9 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
   'use strict';
   if(typeof document.querySelector!=='function'||typeof window.addEventListener!=='function')return;
   const sw = navigator.serviceWorker;
-  const build = document.querySelector('meta[name="praxis-build"]')?.content || '98';
+  const build = document.querySelector('meta[name="praxis-build"]')?.content || '';
   let reg = null, watched = null, checking = false, failure = false, readyReload = false;
-  let applying = false, applyTimeout = null, overlay = null, lastCheck = 0;
+  let applying = false, applyTimeout = null, overlay = null, lastCheck = 0, reloading = false;
   let status = '', hadController = Boolean(sw?.controller), activationToken = 0;
   const el = (tag, text) => {
     const node = document.createElement(tag);
@@ -263,7 +274,7 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
     return node;
   };
   const safe = () => typeof praxisUpdateBlockReason === 'function' ? praxisUpdateBlockReason() : 'Wait for Stamilevo: Becoming to finish starting.';
-  const ready = () => !!(sw?.controller && reg?.waiting) || readyReload;
+  const ready = () => !!(reg?.waiting && (reg?.active||sw?.controller)) || readyReload;
   const label = () => readyReload ? 'Restart to finish update' : 'Update now';
   function syncPanel(panel) {
     if(!panel) return;
@@ -311,7 +322,7 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
     if(!worker || watched===worker)return;
     watched=worker;
     const changed = () => {
-      if(worker.state==='installed' && sw?.controller){failure=false;status='A new version is ready.';}
+      if(worker.state==='installed' && (reg?.active||sw?.controller)){failure=false;status='A new version is ready.';}
       if(worker.state==='redundant' && !reg?.waiting && !applying){failure=true;if(checking||status)status='Update could not be prepared. Try again.';}
       if(worker.state==='installed'||worker.state==='redundant'||worker.state==='activated')checking=false;
       refresh();
@@ -326,32 +337,88 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
       });
     }
     observeWorker(reg.installing);
-    if(reg.waiting&&sw?.controller){status='A new version is ready.';checking=false;}
+    if(reg.waiting&&(sw?.controller||reg.active)){status='A new version is ready.';checking=false;}
     refresh();
     autoCheck();
+  }
+  
+  function positiveBuild(value) {
+    const text=String(value??'');
+    return /^[0-9]+$/.test(text)&&Number.isSafeInteger(Number(text))&&Number(text)>0?Number(text):null;
+  }
+  async function publishedBuild() {
+    const abort=typeof AbortController==='function'?new AbortController():null;
+    const timer=abort?setTimeout(()=>abort.abort(),8000):null;
+    try {
+      const response=await fetch('./version.json?check='+Date.now()+'-'+Math.random().toString(16).slice(2),{cache:'no-store',signal:abort?.signal});
+      if(!response.ok)return null;
+      return positiveBuild((await response.json()).build);
+    } catch (_) {return null;}
+    finally {if(timer!==null)clearTimeout(timer);}
+  }
+  function workerBuild(worker) {
+    if(!worker||typeof MessageChannel!=='function')return Promise.resolve(null);
+    return new Promise(resolve=>{
+      const channel=new MessageChannel();
+      let done=false,timer=null;
+      const finish=value=>{
+        if(done)return;done=true;if(timer!==null)clearTimeout(timer);
+        channel.port1.close?.();resolve(value);
+      };
+      channel.port1.onmessage=e=>finish(e.data?.type==='PRAXIS_RELEASE'?positiveBuild(e.data.release):null);
+      timer=setTimeout(()=>finish(null),1500);
+      try{worker.postMessage({type:'PRAXIS_GET_RELEASE'},[channel.port2]);}
+      catch(_){finish(null);}
+    });
   }
   async function check(manual=false) {
     if(checking||applying)return;
     if(!sw){if(manual){status='This browser does not support offline application updates.';refresh()}return;}
     if(navigator.onLine===false){if(manual){status='You are offline. Try again when connected.';refresh()}return;}
-    if(ready()){status='A new version is ready.';refresh();return;}
+    if(ready()){status=readyReload?'The newer release is already active. Restart when your work is saved.':'A new version is ready.';refresh();return;}
     if(!manual && Date.now()-lastCheck<5*60*1000)return;
     lastCheck=Date.now(); checking=true;failure=false;
     if(manual){status='Checking for updates…';refresh();}
+    const published=publishedBuild();
+    let updateFailed=false;
     try {
-      if(!reg){const found=await sw.getRegistration('./');if(found)connect(found);}
+      if(!reg){const found=await sw.getRegistration('./');if(found)connect(found);else connect(await sw.register('./sw.js',{scope:'./',updateViaCache:'none'}));}
       if(!reg)throw Error('Application registration not ready');
-      await reg.update();
+      try{await reg.update();}catch(_){updateFailed=true;}
+      const latest=await published;
       if(reg.installing){observeWorker(reg.installing);status='Preparing the new version…';return;}
-      if(reg.waiting&&sw.controller)status='A new version is ready.';
-      else if(failure)status='Update could not be prepared. Try again.';
-      else if(manual)status=sw.controller?'You have the latest available version.':'Offline files are being prepared. Reopen Stamilevo: Becoming when ready.';
+      if(reg.waiting&&(reg.active||sw.controller)){status='A new version is ready.';return;}
+      const here=positiveBuild(build);
+      const active=await workerBuild(reg.active||sw.controller);
+      if(reg.installing){observeWorker(reg.installing);status='Preparing the new version…';return;}
+      if(reg.waiting&&(reg.active||sw.controller)){status='A new version is ready.';return;}
+      if(here!==null&&active!==null&&active>here&&(latest===null||active>=latest)){
+        readyReload=true;status='Build '+active+' is already active. Restart when your work is saved.';return;
+      }
+      if(here!==null&&latest!==null&&latest>here) {
+        status='Build '+latest+' is published. Preparing a fresh update…';refresh();
+        try{
+          // Keep the exact same scope; a fresh script URL bypasses stale CDN/browser bytes.
+          const fresh=await sw.register('./sw.js?release='+latest+'&check='+Date.now(),{scope:'./',updateViaCache:'none'});
+          connect(fresh);
+        }catch(_){updateFailed=true;}
+        if(reg?.installing){observeWorker(reg.installing);status='Build '+latest+' is being prepared…';return;}
+        if(reg?.waiting&&(reg.active||sw.controller)){status='A new version is ready.';return;}
+        const nowActive=await workerBuild(reg?.active||sw.controller);
+        if(nowActive!==null&&nowActive>here){readyReload=true;status='Build '+nowActive+' is active. Restart when your work is saved.';return;}
+        status='Build '+latest+' is published but not yet ready on this device. Check again, or close all app windows and reopen online after saving your work.';
+        return;
+      }
+      if(here!==null&&latest===here&&!updateFailed&&!failure){
+        if(manual)status=sw.controller?'You have the latest published version (Build '+here+').':'Offline files are ready or being prepared. Reopen the app online when ready.';
+      }else if(manual||updateFailed||failure)status='Could not verify the latest published build. Try again when online; your current installation and records are unchanged.';
     } catch (_) {if(manual)status='Could not check for updates. Try again when online.';}
     finally {if(!reg?.installing)checking=false;refresh();}
   }
   function autoCheck(){if(document.visibilityState==='visible')void check(false);}
+  function reloadOnce(){if(reloading)return;reloading=true;clearTimeout(applyTimeout);window.location.reload();}
   function lock() {
-    applying=true;
+    applying=true;reloading=false;
     const old=document.getElementById('app');
     if(old)old.inert=true;
     overlay=el('div');overlay.className='praxis-update-overlay';
@@ -371,12 +438,15 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
     const blocked=safe();
     if(blocked){status=blocked;refresh();return;}
     lock();
-    if(readyReload){window.location.reload();return;}
+    if(readyReload){reloadOnce();return;}
     const worker=reg?.waiting;
     if(!worker){unlock('The update is no longer waiting. Check again.');return;}
     if(typeof MessageChannel!=='function'){unlock('Close all Stamilevo: Becoming windows, then reopen online to apply the update.');return;}
     const channel=new MessageChannel();
     const token=++activationToken;
+    worker.addEventListener?.('statechange',()=>{
+      if(token===activationToken&&applying&&worker.state==='activated')reloadOnce();
+    });
     channel.port1.onmessage=e=>{
       if(token!==activationToken || e.data?.type!=='PRAXIS_UPDATE_RESULT')return;
       if(e.data.result==='other-windows')unlock('Close other Stamilevo: Becoming tabs or windows, then tap Update again.');
@@ -389,7 +459,7 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
   sw?.addEventListener('controllerchange',()=>{
     const before=hadController;
     hadController=!!sw.controller;
-    if(applying){clearTimeout(applyTimeout);window.location.reload();return;}
+    if(applying){reloadOnce();return;}
     if(before && hadController){readyReload=true;status='The new release is ready. Restart when your work is saved.';}
     refresh();
   });

@@ -4,7 +4,7 @@
 // A complete, coherent release waits until all old windows close OR a user
 // explicitly requests activation from the only open Stamilevo: Becoming window.
 // Match these versioned asset URLs to index.html.
-const RELEASE = '10';
+const RELEASE = '11';
 const scope = new URL(self.registration.scope);
 const asset = path => new URL(path, scope).href;
 // Keep the original cache prefix so this release can retire the previous cache.
@@ -12,13 +12,13 @@ const PREFIX = 'becoming-shell:' + scope.href + ':';
 const CACHE = PREFIX + RELEASE;
 const HOME = asset('./');
 const INDEX = asset('./index.html');
-const CSS = asset('./styles.css?v=10');
-const APP = asset('./app.js?v=10');
-const LEGAL = asset('./legal.js?v=10');
-const TEXTS = asset('./legal-texts.js?v=10');
+const CSS = asset('./styles.css?v=11');
+const APP = asset('./app.js?v=11');
+const LEGAL = asset('./legal.js?v=11');
+const TEXTS = asset('./legal-texts.js?v=11');
 const LEGAL_PDF = asset('./assets/Becoming-Legal-Package.pdf');
 const WORDMARK = asset('./assets/stamilevo-becoming-wordmark.svg');
-const CLASSICS=asset('./assets/praxis-classics.js?v=10');
+const CLASSICS=asset('./assets/praxis-classics.js?v=11');
 const ASSETS = new Set([CLASSICS, CSS, APP, LEGAL, TEXTS, LEGAL_PDF, asset('./manifest.webmanifest'), asset('./assets/praxis-wordmark.ttf'), asset('./assets/becoming-wordmark.ttf'), asset('./assets/becoming-wordmark.svg'), WORDMARK,
   asset('./assets/becoming-circle-mark.svg'), asset('./assets/becoming-app-icon-180.png'), asset('./assets/becoming-app-icon-192.png'), asset('./assets/becoming-app-icon-512.png')]);
 
@@ -35,10 +35,12 @@ self.addEventListener('install', event => {
       }));
       for (const url of [HOME, INDEX]) {
         const html = await (await cache.match(url)).text();
-        if (!html.includes('./assets/praxis-classics.js?v=10') || !html.includes('./styles.css?v=10') || !html.includes('./app.js?v=10') || !html.includes('./legal.js?v=10') || !html.includes('./legal-texts.js?v=10') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
+        if (!html.includes('./assets/praxis-classics.js?v=11') || !html.includes('./styles.css?v=11') || !html.includes('./app.js?v=11') || !html.includes('./legal.js?v=11') || !html.includes('./legal-texts.js?v=11') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
           throw new Error('Stamilevo: Becoming release has not finished propagating.');
         }
       }
+      const updater = await (await cache.match(LEGAL)).text();
+      if (!updater.includes('PRAXIS_GET_RELEASE') || !updater.includes('./version.json?check=')) throw new Error('Stamilevo: Becoming updater has not finished propagating.');
       const mark = await (await cache.match(WORDMARK)).text();
       if (!mark.includes('fill="#F4F7FA"') || mark.includes('linearGradient')) {
         throw new Error('Stamilevo: Becoming Pearl silver wordmark has not finished propagating.');
@@ -65,6 +67,11 @@ function praxisWindow(client) {
   } catch (_) { return false; }
 }
 self.addEventListener('message', event => {
+  if (event.data?.type === 'PRAXIS_GET_RELEASE') {
+    const from=event.source;
+    if(from?.type==='window'&&praxisWindow(from)&&event.ports?.[0])event.ports[0].postMessage({type:'PRAXIS_RELEASE',release:RELEASE});
+    return;
+  }
   if (event.data?.type !== 'PRAXIS_APPLY_UPDATE') return;
   event.waitUntil((async () => {
     const from = event.source;
