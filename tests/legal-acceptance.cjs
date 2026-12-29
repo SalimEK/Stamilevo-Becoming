@@ -55,6 +55,7 @@ assert.ok(recoveryRun.operations.every(([action])=>action==='read'));
 const initial = new Map([['becoming_v1','private-data-fixture'],['becoming_v1_backup_copy','backup-fixture']]);
 let run = boot(initial);
 assert.equal(run.window.__praxisWaitingForAcceptance,true);
+const brand=run.app.children[0].children.find(x=>x.className==='praxis-legal-brand');assert.equal(brand.children[1].children[0].textContent,'Stamilevo: Becoming');assert.equal(brand.children[1].children[1].textContent,'Your potential, in motion.');
 assert.equal(run.body.children.length,0);
 assert.equal(run.app.children[0].children.filter(x=>x.className==='praxis-legal-document').length,4);
 assert.ok(run.app.children[0].children.some(x=>x.tag==='button'&&x.textContent==='Open legal package (PDF)'));

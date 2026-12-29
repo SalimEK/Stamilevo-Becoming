@@ -1,12 +1,12 @@
 {
-  "name": "Becoming",
+  "name": "Stamilevo: Becoming",
   "short_name": "Becoming",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#e6f0fe",
   "theme_color": "#e6f0fe",
-  "description": "Your life, intentionally lived.",
+  "description": "Your potential, in motion.",
   "icons": [
     {
       "src": "./assets/becoming-app-icon-192.png",

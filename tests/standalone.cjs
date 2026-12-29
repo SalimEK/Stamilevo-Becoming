@@ -10,7 +10,7 @@ function open(query=''){
  vm.runInNewContext(source,c);return {c,app}
 }
 let {c,app}=open();
-assert.equal(c.view,'Becoming');assert.equal(c.SK,'becoming_v1');assert(app.innerHTML.includes('b-dashboard'));assert(!memory.has('daywell_v4'));
+assert.equal(c.view,'Becoming');assert.equal(c.SK,'becoming_v1');assert(app.innerHTML.includes('b-dashboard'));assert(app.innerHTML.includes('Stamilevo:'));assert(app.innerHTML.includes('Your potential, in motion.'));assert.equal(c.document.title,'Stamilevo: Becoming');assert(!memory.has('daywell_v4'));
 const original=c.freshStore(),date='2026-12-20';
 original.becoming=c.bDemoPresentationData(c.bNow());
 const originalRaw=JSON.stringify(original);memory.set('daywell_v4',originalRaw);

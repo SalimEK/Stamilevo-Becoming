@@ -1982,3 +1982,11 @@ h1{background:linear-gradient(90deg,#2F6FE4,#7C5CE0);-webkit-background-clip:tex
 .becoming-section-header .becoming-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:0;height:44px}
 .becoming-section-header .section-home{margin:0;align-self:center;display:grid;place-items:center}
 @media(max-width:360px){.becoming-root-header .becoming-brand-mark{flex-basis:36px;width:36px;height:36px}.becoming-root-header .becoming-wordmark-image{width:clamp(116px,36vw,134px)}.becoming-section-header .becoming-header-tools{gap:0}.becoming-section-header .section-home{width:38px}}
+
+/* Stamilevo family header: preserve the approved symbol and pearl wordmark. */
+.becoming-root-header .becoming-brand-stack{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:1px}
+.becoming-root-header .becoming-brand-prefix{display:block;font:700 13px/1.1 Georgia,serif;letter-spacing:.01em;color:#365b80;-webkit-text-fill-color:#365b80;white-space:nowrap}
+.becoming-root-header .becoming-wordmark-image{width:clamp(104px,34vw,142px)}
+#app:not(.fit) .b-dashboard .becoming-root-header .section-subtitle{display:block;grid-column:1/-1;font-size:12px;line-height:1.2;padding-left:49px;margin-top:-1px}
+@media(max-width:360px){#app:not(.fit) .b-dashboard .becoming-root-header .section-subtitle{padding-left:43px}}
+.praxis-legal-brand strong{font-size:clamp(17px,5vw,29px);overflow-wrap:anywhere}

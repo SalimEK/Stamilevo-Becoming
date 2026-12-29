@@ -292,7 +292,7 @@ function bInsights(){
 function becomingScreen(){
   if(privacyHidden)return '<div class="sv becoming">'+sectionHeader('Becoming','Your personal records are concealed.')+'<p class="b-muted">Open Settings to reveal your records for this session.</p><button class="b-btn" data-go="Settings">Open Settings</button></div>';
   if(bPage==='reflection')return reviewScreen();
-  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your life, intentionally lived.';
+  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your potential, in motion.';
   var inner=m?m.render(bAPI(bPage)):bPage==='dashboard'?bDashboard():bPage==='journal'?bjJournal():bPage==='personalise'?bPersonalise():bPage==='insights'?bInsights():bJourneyView();
   return '<div class="sv becoming b-page'+(m?' b-tone-'+bPage:bPage==='dashboard'?' b-dashboard':'')+'">'+sectionHeader(title,subtitle||'')+
     (bPage==='dashboard'?'':'<button class="bk b-back" type="button" data-baction="b-back">‹ Back</button>')+

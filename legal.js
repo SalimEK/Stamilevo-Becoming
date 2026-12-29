@@ -38,13 +38,13 @@ const PraxisLegalPreview={"sha256":"a27d946ed0c1fd5c2a6d5e57f83f64f0d474f2b82998
     if (began) return;
     began = true;
     window.__praxisWaitingForAcceptance = false;
-    mount.replaceChildren(el('p', 'Starting Becoming…'));
+    mount.replaceChildren(el('p', 'Starting Stamilevo: Becoming…'));
     const script = el('script');
     script.id = 'praxis-app-script';
     script.src = entry.dataset.appSrc;
     document.body.append(script);
     setTimeout(() => {
-      if (!window.__praxisStarted) mount.replaceChildren(el('h1','Becoming could not start'),el('p','Reopen Becoming without clearing browser data.'));
+      if (!window.__praxisStarted) mount.replaceChildren(el('h1','Stamilevo: Becoming could not start'),el('p','Reopen Becoming without clearing browser data.'));
     },12000);
   }
   // The original PDF is represented by exact rendered page images in a modal.
@@ -148,11 +148,11 @@ const PraxisLegalPreview={"sha256":"a27d946ed0c1fd5c2a6d5e57f83f64f0d474f2b82998
   function display(required) {
     const panel = el(required ? 'main' : 'dialog');
     panel.className = 'praxis-legal praxis-legal-page';
-    const title = el('h1', required ? 'Review the Becoming terms' : 'Legal documents & acceptance history');
+    const title = el('h1', required ? 'Review the Stamilevo: Becoming terms' : 'Legal documents & acceptance history');
     title.id = 'praxis-legal-title'; panel.setAttribute('aria-labelledby',title.id);
     const brand=el('header');brand.className='praxis-legal-brand';
     const logo=el('img');logo.src='./assets/becoming-circle-mark.svg';logo.alt='';
-    const branding=el('div');branding.append(el('strong','Becoming'),el('p','Your life, intentionally lived.'));
+    const branding=el('div');branding.append(el('strong','Stamilevo: Becoming'),el('p','Your potential, in motion.'));
     brand.append(logo,branding);panel.append(brand);
     const heading=el('div');heading.className='praxis-legal-heading';heading.append(title);
     if(!required){

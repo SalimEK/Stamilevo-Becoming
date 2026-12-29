@@ -293,7 +293,7 @@ function bInsights(){
 function becomingScreen(){
   if(privacyHidden)return '<div class="sv becoming">'+sectionHeader('Becoming','Your personal records are concealed.')+'<p class="b-muted">Open Settings to reveal your records for this session.</p><button class="b-btn" data-go="Settings">Open Settings</button></div>';
   if(bPage==='reflection')return reviewScreen();
-  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your life, intentionally lived.';
+  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your potential, in motion.';
   var inner=m?m.render(bAPI(bPage)):bPage==='dashboard'?bDashboard():bPage==='journal'?bjJournal():bPage==='personalise'?bPersonalise():bPage==='insights'?bInsights():bJourneyView();
   return '<div class="sv becoming b-page'+(m?' b-tone-'+bPage:bPage==='dashboard'?' b-dashboard':'')+'">'+sectionHeader(title,subtitle||'')+
     (bPage==='dashboard'?'':'<button class="bk b-back" type="button" data-baction="b-back">‹ Back</button>')+
@@ -3124,7 +3124,7 @@ function sectionHeader(title,subtitle,bubble){
     ?'<div class="becoming-header-tools"><button type="button" class="section-home becoming-settings" data-go="Settings" aria-label="Settings" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h5l.6 2.8 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.6 2.8h-5l-.6-2.8-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.3 9.6l2.5-4.3 2.6.9 1.5-.9z"/><circle cx="12" cy="12" r="3.3"/></svg></button>'+home+'</div>'
     :home;
   var branding=view==='Becoming'&&bPage==='dashboard';
-  return '<div class="hh section-header becoming-section-header'+(branding?' becoming-root-header':'')+'"><h1'+(branding?' class="becoming-brand-title"':'')+'>'+ (branding?'<img class="becoming-brand-mark" src="./assets/becoming-circle-mark.svg" width="42" height="42" alt=""><img class="becoming-wordmark-image" src="./assets/becoming-wordmark.svg" width="152" alt="Becoming">':esc(title))+'</h1>'+controls+
+  return '<div class="hh section-header becoming-section-header'+(branding?' becoming-root-header':'')+'"><h1'+(branding?' class="becoming-brand-title" aria-label="Stamilevo: Becoming"':'')+'>'+ (branding?'<img class="becoming-brand-mark" src="./assets/becoming-circle-mark.svg" width="42" height="42" alt=""><span class="becoming-brand-stack"><span class="becoming-brand-prefix">Stamilevo:</span><img class="becoming-wordmark-image" src="./assets/becoming-wordmark.svg" width="152" alt="Becoming"></span>':esc(title))+'</h1>'+controls+
     '<p class="tag section-subtitle">'+esc(subtitle)+'</p>'+(bubble||'')+'</div>';
 }
 function settingsReturnButton(){return settingsReturnBecoming&&!privacyHidden?'<button type="button" class="bk becoming-return" data-return-becoming>‹ Back to Becoming</button>':''}
@@ -3602,7 +3602,7 @@ function render(){
   if(view==='home')refreshHomeOverflow();
   else document.querySelectorAll('.list, .home-tail').forEach(upd);
   document.querySelector?.('meta[name=theme-color]')?.setAttribute?.('content','#e6f0fe');
-  document.title=view==='Becoming'?'Becoming':'Becoming · '+(listEditorOpen?listEditorTitle(view):sectionTitle(view))}
+  document.title=view==='Becoming'?'Stamilevo: Becoming':'Stamilevo: Becoming · '+(listEditorOpen?listEditorTitle(view):sectionTitle(view))}
 function renderAtTop(){
   var currentView=view,currentStep=wst,active=document.activeElement;
   if(active&&typeof active.blur==='function')active.blur();
@@ -5846,7 +5846,7 @@ function reviewAct(a){
 /* Guided tour: local preference only, independent of personal record storage. */
 var praxisTourKey='becoming_tour_seen_v1',praxisTourIndex=-1,praxisTourReturn='Becoming',praxisTourLayer=null,praxisTourSessionSeen=false;
 var PRAXIS_TOUR=[
- {title:'Welcome to Becoming',text:'A home for your personal growth. See progress across all seven pillars, your journal, goals and journeys.',target:'.section-header',tone:'#365b80'},
+ {title:'Welcome to Stamilevo: Becoming',text:'A home for your personal growth. See progress across all seven pillars, your journal, goals and journeys.',target:'.section-header',tone:'#365b80'},
  {title:'Your growth',text:'Explore meditation, fitness, nutrition, wellbeing, learning, relationships and cognitive practice.',target:'.b-content',tone:'#365b80'},
  {title:'Privacy and backups',text:'Your records stay on this device. Open Settings to manage privacy, independent backups, linked habits, actions and updates.',target:'.becoming-settings',tone:'#365b80'}
 ];
