@@ -4,7 +4,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#e6f0fe",
+  "background_color": "#C7DCF8",
   "theme_color": "#C7DCF8",
   "description": "Your potential, in motion.",
   "icons": [

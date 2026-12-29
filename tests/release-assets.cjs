@@ -55,8 +55,17 @@ assert(worker.includes('./assets/becoming-wordmark.svg'));assert(read('.github/w
 const familyMark='./assets/stamilevo-becoming-wordmark.svg';
 assert(html.includes(familyMark));
 assert(worker.includes(familyMark));
+assert(worker.includes('Pearl silver wordmark has not finished propagating.'), 'offline worker guards against stale gradient artwork');
 assert(read('.github/workflows/pages.yml').includes(familyMark.slice(2)));
 assert(read('assets/stamilevo-becoming-wordmark.svg').includes('aria-label="Stamilevo: Becoming"'));
 assert.equal(manifest.theme_color,'#C7DCF8');
 assert(html.includes('name="theme-color" content="#C7DCF8"'));
 assert(read('styles.css').includes('linear-gradient(180deg,#C7DCF8 0px'));
+const pearl = read('assets/stamilevo-becoming-wordmark.svg');
+assert(pearl.includes('fill="#F4F7FA"') && pearl.includes('fill="#26455f"'));
+assert(pearl.includes('fill="#66819D"') && pearl.includes('fill="#7890A8"'));
+assert(!/linearGradient|url\(#chrome\)|<filter|blur/i.test(pearl), 'wordmark has solid colors and no gradient or blur');
+assert.equal(manifest.background_color, '#C7DCF8', 'launch canvas matches theme color');
+assert(read('styles.css').includes('#C7DCF8 calc(var(--praxis-top-clearance,env(safe-area-inset-top,0px)) + 96px)'), 'the shared top color covers the safe area and full masthead');
+assert(read('styles.css').includes('#e6f0fe calc(var(--praxis-top-clearance,env(safe-area-inset-top,0px)) + 156px)'), 'the original body color follows the header');
+console.log('PASS: solid Pearl silver artwork, stale-artwork protection, launch color and continuous header-safe-area color');
