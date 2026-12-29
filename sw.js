@@ -2,9 +2,9 @@
 'use strict';
 
 // A complete, coherent release waits until all old windows close OR a user
-// explicitly requests activation from the only open Praxis window.
+// explicitly requests activation from the only open Stamilevo: Becoming window.
 // Match these versioned asset URLs to index.html.
-const RELEASE = '5';
+const RELEASE = '6';
 const scope = new URL(self.registration.scope);
 const asset = path => new URL(path, scope).href;
 // Keep the original cache prefix so this release can retire the previous cache.
@@ -12,12 +12,12 @@ const PREFIX = 'becoming-shell:' + scope.href + ':';
 const CACHE = PREFIX + RELEASE;
 const HOME = asset('./');
 const INDEX = asset('./index.html');
-const CSS = asset('./styles.css?v=5');
-const APP = asset('./app.js?v=5');
-const LEGAL = asset('./legal.js?v=5');
-const TEXTS = asset('./legal-texts.js?v=5');
+const CSS = asset('./styles.css?v=6');
+const APP = asset('./app.js?v=6');
+const LEGAL = asset('./legal.js?v=6');
+const TEXTS = asset('./legal-texts.js?v=6');
 const LEGAL_PDF = asset('./assets/Becoming-Legal-Package.pdf');
-const CLASSICS=asset('./assets/praxis-classics.js?v=5');
+const CLASSICS=asset('./assets/praxis-classics.js?v=6');
 const ASSETS = new Set([CLASSICS, CSS, APP, LEGAL, TEXTS, LEGAL_PDF, asset('./manifest.webmanifest'), asset('./assets/praxis-wordmark.ttf'), asset('./assets/becoming-wordmark.ttf'), asset('./assets/becoming-wordmark.svg'),
   asset('./assets/becoming-circle-mark.svg'), asset('./assets/becoming-app-icon-180.png'), asset('./assets/becoming-app-icon-192.png'), asset('./assets/becoming-app-icon-512.png')]);
 
@@ -34,13 +34,13 @@ self.addEventListener('install', event => {
       }));
       for (const url of [HOME, INDEX]) {
         const html = await (await cache.match(url)).text();
-        if (!html.includes('./assets/praxis-classics.js?v=5') || !html.includes('./styles.css?v=5') || !html.includes('./app.js?v=5') || !html.includes('./legal.js?v=5') || !html.includes('./legal-texts.js?v=5') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
-          throw new Error('Praxis release has not finished propagating.');
+        if (!html.includes('./assets/praxis-classics.js?v=6') || !html.includes('./styles.css?v=6') || !html.includes('./app.js?v=6') || !html.includes('./legal.js?v=6') || !html.includes('./legal-texts.js?v=6') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
+          throw new Error('Stamilevo: Becoming release has not finished propagating.');
         }
       }
       for (const [url, type] of [[CLASSICS, /javascript/i], [APP, /javascript/i], [LEGAL, /javascript/i], [TEXTS, /javascript/i], [LEGAL_PDF, /application\/pdf/i], [CSS, /text\/css/i]]) {
         if (!type.test((await cache.match(url)).headers.get('Content-Type') || '')) {
-          throw new Error('Praxis release contains an unexpected asset type.');
+          throw new Error('Stamilevo: Becoming release contains an unexpected asset type.');
         }
       }
     } catch (error) {
@@ -51,8 +51,8 @@ self.addEventListener('install', event => {
 });
 
 // The install event fully verifies the new offline shell before this worker waits.
-// Only an explicit request from a Praxis page can promote a waiting worker.
-// Refuse if another Praxis window could have an unfinished editor or timer.
+// Only an explicit request from a Stamilevo: Becoming page can promote a waiting worker.
+// Refuse if another Stamilevo: Becoming window could have an unfinished editor or timer.
 function praxisWindow(client) {
   try {
     const u = new URL(client.url);
@@ -99,7 +99,7 @@ self.addEventListener('fetch', event => {
         if (response && Number(response.headers.get('X-Becoming-Expires')) > Date.now()) return response;
         if (response) await local.delete(request.url);
       } catch (_) {}
-      return new Response('Calendar file unavailable. Return to Praxis and try again.', {status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+      return new Response('Calendar file unavailable. Return to Stamilevo: Becoming and try again.', {status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     })());
     return;
   }
@@ -111,7 +111,7 @@ self.addEventListener('fetch', event => {
         if (shell) return shell;
       } catch (_) { /* An online visit is still possible if Cache Storage is unavailable. */ }
       try { return await fetch(request); } catch (_) {
-        return new Response('Praxis is offline. Open it online once, then try again.', {
+        return new Response('Stamilevo: Becoming is offline. Open it online once, then try again.', {
           status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
         });
       }

@@ -239,7 +239,7 @@
       B.field('Interval bell (minutes, 0 = none)','bmed-interval','number',Number.isFinite(c.interval)?c.interval:0,'min="0" max="60" step="1" inputmode="numeric"')+
       '<label for="bmed-pre-note">Intention or notes</label><textarea id="bmed-pre-note" rows="2" maxlength="1200" placeholder="What would you like to practise?">'+B.escape(c.notes||'')+'</textarea>'+
       '<div class="b-actions">'+B.button('Start session','med-start',' class="b-primary"')+'</div>'+
-      '<p class="b-muted">Keep Becoming open while using the timer. Spoken guidance, bells and breathing cues work in the foreground only.</p>')
+      '<p class="b-muted">Keep Stamilevo: Becoming open while using the timer. Spoken guidance, bells and breathing cues work in the foreground only.</p>')
   }
   function timerCard(B,s){
     const t=s.timer,e=elapsed(t),p=getPractice(t.practice),g=guide(t);
@@ -257,7 +257,7 @@
         (!t.complete?B.button(t.running?'Pause':'Resume',t.running?'med-pause':'med-resume'):'')+
         B.button(t.complete?'Save session':'Finish & log','med-finish',' class="b-primary"')+
         B.button('Cancel session','med-cancel')+'</div>'+
-      '<p class="b-muted">The timer pauses if you leave this screen or put Becoming in the background. There is no lock-screen alarm.</p>')
+      '<p class="b-muted">The timer pauses if you leave this screen or put Stamilevo: Becoming in the background. There is no lock-screen alarm.</p>')
   }
   function library(B){
     return B.card('Practices for mind and character',

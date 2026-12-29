@@ -172,7 +172,7 @@ function focus(B){
   return B.card('Break complete','<p>Ease into your next activity when you feel ready.</p><div class="b-actions">'+btn(B,'Done','focus-discard','','b-primary')+'</div>');
  }
  if(f.running)startClock(B);
- return B.card(f.phase==='focus'?'Focus block':'Recovery break','<h3>'+B.escape(f.phase==='focus'?f.title:'Rest your attention')+'</h3><div id="cog-clock" style="text-align:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums">'+display+'</div><p class="b-muted" style="text-align:center">'+(f.running?'Timer running':'Paused')+' · Keep Becoming visible. No background alarm is promised.</p><div class="b-actions">'+btn(B,f.running?'Pause':'Resume','focus-toggle','','b-primary')+btn(B,f.phase==='focus'?'Finish early':'End break','focus-finish')+btn(B,'Discard','focus-discard')+'</div>');
+ return B.card(f.phase==='focus'?'Focus block':'Recovery break','<h3>'+B.escape(f.phase==='focus'?f.title:'Rest your attention')+'</h3><div id="cog-clock" style="text-align:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums">'+display+'</div><p class="b-muted" style="text-align:center">'+(f.running?'Timer running':'Paused')+' · Keep Stamilevo: Becoming visible. No background alarm is promised.</p><div class="b-actions">'+btn(B,f.running?'Pause':'Resume','focus-toggle','','b-primary')+btn(B,f.phase==='focus'?'Finish early':'End break','focus-finish')+btn(B,'Discard','focus-discard')+'</div>');
 }
 function plan(B){
  var p=currentPlan(B),start=datePlus(B.today(),-6),ss=sessions(B).filter(function(r){return r.date>=start&&r.date<=B.today()&&(p.domains||[]).includes(r.domain)}),days=new Set(ss.map(function(r){return r.date})),minutes=ss.reduce(function(n,r){return n+Number(r.minutes||0)},0);

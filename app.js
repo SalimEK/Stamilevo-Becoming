@@ -78,7 +78,7 @@ function bSave(k,record){
 }
 function bRemove(k,id){
   var data=bCopy(),list=data.records[k]||[],old=list.find(x=>x.id===id);if(!old)return false;
-  if(!confirm('Delete this entry from your Becoming history?'))return false;
+  if(!confirm('Delete this entry from your Stamilevo: Becoming history?'))return false;
   var logs=JSON.parse(JSON.stringify(HS.log));bReconcileCredit(data,logs,k,old,null);
   data.records[k]=list.filter(x=>x.id!==id);if(!bWrite(data,logs))return false;bMessage='Entry deleted.';render();return true;
 }
@@ -160,7 +160,7 @@ function bJourneyView(){
 function bPersonalise(){
   var data=bData();
   return bCard('Your growth pillars','<p class="b-muted">Choose the areas that matter to you. Hiding a pillar never deletes its history.</p>'+B_KEYS.map(k=>'<div class="b-row"><strong>'+esc(bModuleName(k))+'</strong>'+bButton(data.disabled.includes(k)?'Show':'Hide','pillar-toggle','data-k="'+k+'" aria-pressed="'+!data.disabled.includes(k)+'"')+'</div>').join(''))+
-    bCard('Growth routines and actions','<p class="b-muted">Create your own growth habits and actions, independent of Becoming.</p><div class="b-actions"><button class="b-btn" data-go="Habits">Manage habits</button><button class="b-btn" data-go="To-do">Manage actions</button></div>')+bCard('Connect sessions to habits','<p class="b-muted">Choose a single-time active daily, weekday or weekly habit. A new qualifying session will check it off on that day, once only. Your manual check-offs and skips take priority.</p>'+B_KEYS.filter(k=>!['nutrition','wellbeing','relationships'].includes(k)).map(k=>'<label for="b-link-'+k+'">'+esc(bModuleName(k))+'</label><select id="b-link-'+k+'" data-bhabit="'+k+'">'+bOpt('','No linked habit',data.habitLinks[k]||'')+HS.habits.filter(h=>['daily','weekdays','weekly'].includes(h.type)&&h.status==='active'&&h.slots.length<=1).map(h=>bOpt(h.id,h.name,data.habitLinks[k]||'')).join('')+(data.habitLinks[k]&&!HS.habits.some(h=>h.id===data.habitLinks[k]&&h.status==='active'&&h.slots.length<=1)?bOpt(data.habitLinks[k],'Previously linked habit (unavailable)',data.habitLinks[k]):'')+'</select>').join(''));
+    bCard('Growth routines and actions','<p class="b-muted">Create your own growth habits and actions, independent of Stamilevo: Becoming.</p><div class="b-actions"><button class="b-btn" data-go="Habits">Manage habits</button><button class="b-btn" data-go="To-do">Manage actions</button></div>')+bCard('Connect sessions to habits','<p class="b-muted">Choose a single-time active daily, weekday or weekly habit. A new qualifying session will check it off on that day, once only. Your manual check-offs and skips take priority.</p>'+B_KEYS.filter(k=>!['nutrition','wellbeing','relationships'].includes(k)).map(k=>'<label for="b-link-'+k+'">'+esc(bModuleName(k))+'</label><select id="b-link-'+k+'" data-bhabit="'+k+'">'+bOpt('','No linked habit',data.habitLinks[k]||'')+HS.habits.filter(h=>['daily','weekdays','weekly'].includes(h.type)&&h.status==='active'&&h.slots.length<=1).map(h=>bOpt(h.id,h.name,data.habitLinks[k]||'')).join('')+(data.habitLinks[k]&&!HS.habits.some(h=>h.id===data.habitLinks[k]&&h.status==='active'&&h.slots.length<=1)?bOpt(data.habitLinks[k],'Previously linked habit (unavailable)',data.habitLinks[k]):'')+'</select>').join(''));
 }
 // All dashboard values are descriptive summaries of actual local logs.
 // Catalog definitions, plans, saved targets and favourites are not log entries.
@@ -293,11 +293,11 @@ function bInsights(){
 function becomingScreen(){
   if(privacyHidden)return '<div class="sv becoming">'+sectionHeader('Becoming','Your personal records are concealed.')+'<p class="b-muted">Open Settings to reveal your records for this session.</p><button class="b-btn" data-go="Settings">Open Settings</button></div>';
   if(bPage==='reflection')return reviewScreen();
-  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your potential, in motion.';
+  var m=BECOMING_MODULES[bPage],title=m?m.title:bPage==='insights'?'Progress Dashboard':bPage==='journal'?'Becoming Journal':'Becoming',subtitle=m?m.description:bPage==='insights'?'Your Stamilevo: Becoming data at a glance.':bPage==='journal'?'One record of your days, one place to reflect.':'Your potential, in motion.';
   var inner=m?m.render(bAPI(bPage)):bPage==='dashboard'?bDashboard():bPage==='journal'?bjJournal():bPage==='personalise'?bPersonalise():bPage==='insights'?bInsights():bJourneyView();
   return '<div class="sv becoming b-page'+(m?' b-tone-'+bPage:bPage==='dashboard'?' b-dashboard':'')+'">'+sectionHeader(title,subtitle||'')+
     (bPage==='dashboard'?'':'<button class="bk b-back" type="button" data-baction="b-back">‹ Back</button>')+
-    '<div class="b-content">'+inner+'</div><p class="b-status" role="status">'+esc(bMessage)+'</p><p class="b-footer">'+(demoMode?'Demo · sample data only · changes aren’t saved':'Private on this device · included in your Becoming backup')+'</p></div>';
+    '<div class="b-content">'+inner+'</div><p class="b-status" role="status">'+esc(bMessage)+'</p><p class="b-footer">'+(demoMode?'Demo · sample data only · changes aren’t saved':'Private on this device · included in your Stamilevo: Becoming backup')+'</p></div>';
 }
 function bAction(a,button){
   if(privacyHidden||view!=='Becoming')return;
@@ -780,7 +780,7 @@ function bDemoReviewHistory(candidate,day){
       B.field('Interval bell (minutes, 0 = none)','bmed-interval','number',Number.isFinite(c.interval)?c.interval:0,'min="0" max="60" step="1" inputmode="numeric"')+
       '<label for="bmed-pre-note">Intention or notes</label><textarea id="bmed-pre-note" rows="2" maxlength="1200" placeholder="What would you like to practise?">'+B.escape(c.notes||'')+'</textarea>'+
       '<div class="b-actions">'+B.button('Start session','med-start',' class="b-primary"')+'</div>'+
-      '<p class="b-muted">Keep Becoming open while using the timer. Spoken guidance, bells and breathing cues work in the foreground only.</p>')
+      '<p class="b-muted">Keep Stamilevo: Becoming open while using the timer. Spoken guidance, bells and breathing cues work in the foreground only.</p>')
   }
   function timerCard(B,s){
     const t=s.timer,e=elapsed(t),p=getPractice(t.practice),g=guide(t);
@@ -798,7 +798,7 @@ function bDemoReviewHistory(candidate,day){
         (!t.complete?B.button(t.running?'Pause':'Resume',t.running?'med-pause':'med-resume'):'')+
         B.button(t.complete?'Save session':'Finish & log','med-finish',' class="b-primary"')+
         B.button('Cancel session','med-cancel')+'</div>'+
-      '<p class="b-muted">The timer pauses if you leave this screen or put Becoming in the background. There is no lock-screen alarm.</p>')
+      '<p class="b-muted">The timer pauses if you leave this screen or put Stamilevo: Becoming in the background. There is no lock-screen alarm.</p>')
   }
   function library(B){
     return B.card('Practices for mind and character',
@@ -1130,7 +1130,7 @@ function bDemoReviewHistory(candidate,day){
   function timer(B){
     var t=B.state.draft.rest||{seconds:90,deadline:0,remaining:90},left=t.deadline?Math.max(0,Math.ceil((t.deadline-Date.now())/1000)):t.remaining;
     return '<div class="b-card"><h3>Rest timer</h3><p id="fit-rest-clock" aria-live="off" style="font-size:clamp(2rem,6vw,3rem);font-variant-numeric:tabular-nums;text-align:center">'+timeText(left)+'</p>'+
-      num(B,'Rest interval (seconds)','restSeconds',t.seconds,10,900,1)+'<div class="b-actions">'+btn(B,t.deadline&&left>0?'Pause':'Start / resume',t.deadline&&left>0?'fit-rest-pause':'fit-rest-start')+btn(B,'Restart','fit-rest-restart')+btn(B,'Reset','fit-rest-reset')+'</div><p id="fit-rest-status" aria-live="polite" class="b-muted">'+(left===0?'Rest finished.':t.deadline?'Counting down…':'Ready')+'</p><small>Works here while Becoming is open. No background alarm is promised.</small></div>'
+      num(B,'Rest interval (seconds)','restSeconds',t.seconds,10,900,1)+'<div class="b-actions">'+btn(B,t.deadline&&left>0?'Pause':'Start / resume',t.deadline&&left>0?'fit-rest-pause':'fit-rest-start')+btn(B,'Restart','fit-rest-restart')+btn(B,'Reset','fit-rest-reset')+'</div><p id="fit-rest-status" aria-live="polite" class="b-muted">'+(left===0?'Rest finished.':t.deadline?'Counting down…':'Ready')+'</p><small>Works here while Stamilevo: Becoming is open. No background alarm is promised.</small></div>'
   }
   function attachTimer(B){
     stopTimerUI();
@@ -1383,7 +1383,7 @@ function recipeForm(B){let r=B.state.recipeDraft||{title:'',servings:1,ingredien
 }
 function captureRecipe(B){let r=B.state.recipeDraft;r.title=clean(B.value('bn-name'));r.servings=B.value('bn-servings');r.notes=clean(B.value('bn-notes'));return r}
 function ingredientForm(B){let r=B.state.ingredientDraft;return B.card('Recipe ingredient','<strong>'+B.escape(r.title)+'</strong><p class="b-muted">'+B.escape(nutritext(r.sourceNutrients))+' per 100 g</p>'+input(B,'Amount (g)','bn-amount','number',r.quantity||100,'min="0.001" max="100000" step="any"')+'<div class="b-actions">'+btn(B,'‹ Back','ingredients-back')+btn(B,'Add to recipe','save-ingredient')+'</div>')}
-function targetForm(B){let t=target(B);return B.card('Your targets','<p class="b-muted">Set your own daily targets if useful. Becoming does not prescribe nutrition or hydration amounts. Leave any field blank to remove its target.</p>'+nutrientFields(B,t.nutrients||{})+input(B,'Water (ml)','bn-water','number',t.water||'','min="0" max="100000" step="any"')+'<div class="b-actions">'+btn(B,'‹ Back','back')+btn(B,'Save targets','save-targets')+'</div>')}
+function targetForm(B){let t=target(B);return B.card('Your targets','<p class="b-muted">Set your own daily targets if useful. Stamilevo: Becoming does not prescribe nutrition or hydration amounts. Leave any field blank to remove its target.</p>'+nutrientFields(B,t.nutrients||{})+input(B,'Water (ml)','bn-water','number',t.water||'','min="0" max="100000" step="any"')+'<div class="b-actions">'+btn(B,'‹ Back','back')+btn(B,'Save targets','save-targets')+'</div>')}
 function insights(B){let count=B.state.period===30?30:7,all=list(B,'intake'),waters=list(B,'water'),days=Array.from({length:count},(_,i)=>dayOffset(B.today(),i-count+1)),t=target(B),
  data=days.map(d=>({date:d,rows:all.filter(r=>r.date===d),water:waters.filter(r=>r.date===d)})),logged=data.filter(d=>d.rows.length).length;
  let avg=NUT.slice(0,5).map(([k,l,u])=>{let full=data.filter(d=>d.rows.length&&d.rows.every(r=>num(r.nutrients?.[k]))),a=full.length?full.reduce((n,d)=>n+totals(d.rows).known[k],0)/full.length:undefined;return '<div class="b-row"><span>'+B.escape(l)+'</span><strong>'+fmt(a)+(num(a)?' '+u+' · '+full.length+' day(s)':'')+'</strong></div>'}).join('');
@@ -1987,7 +1987,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
     const index=Math.floor(Date.parse(B.today()+'T00:00:00Z')/86400000)%insights.length;
     const daily=insights[index], stoics=insights.filter(x=>x.topic==='Stoicism');
     const stoic=stoics[Math.floor(Date.parse(B.today()+'T00:00:00Z')/86400000)%stoics.length];
-    return B.card('Daily insight','<p class="b-muted">'+B.escape(daily.topic)+' · 3–5 min · Original Becoming lesson</p><h3>'+B.escape(daily.title)+'</h3><p>'+B.escape(daily.idea)+'</p><div class="b-actions">'+btn(B,lessonRecord(rs,daily.id)?'Revisit insight':'Explore & practise','insight-open',daily.id,'b-primary')+'</div>')+
+    return B.card('Daily insight','<p class="b-muted">'+B.escape(daily.topic)+' · 3–5 min · Original Stamilevo: Becoming lesson</p><h3>'+B.escape(daily.title)+'</h3><p>'+B.escape(daily.idea)+'</p><div class="b-actions">'+btn(B,lessonRecord(rs,daily.id)?'Revisit insight':'Explore & practise','insight-open',daily.id,'b-primary')+'</div>')+
       B.card('Daily Stoic practice','<p class="b-muted">An original reflection, not the commercial Daily Stoic book.</p><h3>'+B.escape(stoic.title)+'</h3><p>'+B.escape(stoic.prompt)+'</p>'+btn(B,'Reflect & practise','insight-open',stoic.id))+
       B.card('Keep what you learn','<div class="b-grid"><div><strong>'+learned+' / '+insights.length+'</strong><br><small>Insights completed</small></div><div><strong>'+due.length+'</strong><br><small>Reviews due</small></div></div><p class="b-muted">Recall an idea before revealing it. Reviews are scheduled after 1, 3, 7, 14 and 30 days based on your own recall.</p>'+ (due.length?btn(B,'Review next','insight-review',due[0].id,'b-primary'):'<p class="b-muted">No reviews due today.</p>')+
       '<details><summary>Completed insights & review history</summary>'+list(B,rs.filter(r=>['insight','insight-review'].includes(r.kind)),'Nothing completed yet.',r=>formatEntry(B,r,rs))+'</details>')+
@@ -1997,10 +1997,10 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
     const x=insightById(B.state.insight);if(!x){B.state.insight=null;return insightPicker(B,rs)}
     const r=lessonRecord(rs,x.id), reviewing=B.state.review, reveal=B.state.reveal;
     if(reviewing) return B.card('Recall · '+x.title,'<p>Explain the main idea in your own words before revealing it.</p>'+(!reveal?btn(B,'Reveal idea','insight-reveal',null,'b-primary'):'<p>'+B.escape(x.idea)+'</p><p class="b-muted">How well did you recall it?</p><div class="b-actions">'+btn(B,'Again tomorrow','insight-again',x.id)+btn(B,'Recalled well','insight-known',x.id,'b-primary')+'</div>')+btn(B,'‹ Back','insight-back'));
-    return B.card(x.title,'<p class="b-muted">'+B.escape(x.topic)+' · Original Becoming lesson</p><p>'+B.escape(x.idea)+'</p><h3>Reflect</h3><p>'+B.escape(x.prompt)+'</p><h3>Put it into practice</h3><p>'+B.escape(x.practice)+'</p>'+area(B,'Your reflection (optional)','bd-insight-notes',r?.notes)+area(B,'Your next action (optional)','bd-insight-next',r?.next,500)+'<div class="b-actions">'+btn(B,'‹ Back','insight-back')+btn(B,r?'Save reflection':'Mark completed','insight-complete',x.id,'b-primary')+(r?btn(B,'Review now','insight-review',x.id):'')+'</div>'+(r?'<p class="b-muted">Completed '+B.escape(r.date)+' · Next review '+B.escape(reviewDue(rs,x.id))+'</p>':''));
+    return B.card(x.title,'<p class="b-muted">'+B.escape(x.topic)+' · Original Stamilevo: Becoming lesson</p><p>'+B.escape(x.idea)+'</p><h3>Reflect</h3><p>'+B.escape(x.prompt)+'</p><h3>Put it into practice</h3><p>'+B.escape(x.practice)+'</p>'+area(B,'Your reflection (optional)','bd-insight-notes',r?.notes)+area(B,'Your next action (optional)','bd-insight-next',r?.next,500)+'<div class="b-actions">'+btn(B,'‹ Back','insight-back')+btn(B,r?'Save reflection':'Mark completed','insight-complete',x.id,'b-primary')+(r?btn(B,'Review now','insight-review',x.id):'')+'</div>'+(r?'<p class="b-muted">Completed '+B.escape(r.date)+' · Next review '+B.escape(reviewDue(rs,x.id))+'</p>':''));
   }
   function classics(B,rs) {
-    if(typeof PRAXIS_CLASSICS==='undefined')return B.card('Reflections in Words','<p>The reading library could not load. Reopen Becoming online to finish the update.</p>');
+    if(typeof PRAXIS_CLASSICS==='undefined')return B.card('Reflections in Words','<p>The reading library could not load. Reopen Stamilevo: Becoming online to finish the update.</p>');
     const books=PRAXIS_CLASSICS, key=books[B.state.classicBook]?B.state.classicBook:'marcus', book=books[key];
     function done(k,i){return rs.find(r=>r.kind==='classic-day'&&r.bookId===k&&r.day===i+1)}
     const first=book.days.findIndex((_,i)=>!done(key,i));
@@ -2015,7 +2015,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
       B.card(book.title,'<p class="b-muted">'+B.escape(book.author)+' · '+B.escape(book.edition)+'</p><p class="b-muted">Day '+(pos+1)+' of '+book.days.length+' · '+day.words+' words · '+(saved?'✓ completed '+B.escape(saved.date):'Not completed')+'</p>'+nav+B.field('Jump to day','bd-classic-day','number',pos+1,'min="1" max="'+book.days.length+'" inputmode="numeric"')+btn(B,'Go to day','classic-jump')+'<div class="b-classic-text">'+body+'</div>'+
       (day.notes.length?'<details><summary>Translator’s notes</summary>'+day.notes.map(([n,text])=>'<p><strong>['+B.escape(n)+']</strong> '+B.escape(text)+'</p>').join('')+'</details>':'')+
       '<h3>Personal reflection</h3>'+area(B,'What stands out? (optional)','bd-classic-notes',saved?.notes)+area(B,'What will I put into practice? (optional)','bd-classic-next',saved?.next,500)+'<div class="b-actions">'+btn(B,saved?'Save reflection':'Mark day completed','classic-complete',null,'b-primary')+(saved?btn(B,'Undo completion','classic-undo',saved.id):'')+'</div>'+nav+
-      '<details><summary>Edition and source</summary><p>Complete author text in English; not a summary or a modern translation. Reading day boundaries are added by Becoming. Original editorial notes are available above when present. Introductory essays and publisher front matter are not part of the daily readings.</p><p>Text: <a href="'+B.escape(book.url)+'" target="_blank" rel="noopener noreferrer">Standard Ebooks</a>. Historical translation; transcription contributions dedicated under CC0 1.0. No ownership claim over these texts.</p></details>');
+      '<details><summary>Edition and source</summary><p>Complete author text in English; not a summary or a modern translation. Reading day boundaries are added by Stamilevo: Becoming. Original editorial notes are available above when present. Introductory essays and publisher front matter are not part of the daily readings.</p><p>Text: <a href="'+B.escape(book.url)+'" target="_blank" rel="noopener noreferrer">Standard Ebooks</a>. Historical translation; transcription contributions dedicated under CC0 1.0. No ownership claim over these texts.</p></details>');
   }
 
   // Restore validation mirrors the editor's allowed kinds, values and limits.
@@ -2425,7 +2425,7 @@ function focus(B){
   return B.card('Break complete','<p>Ease into your next activity when you feel ready.</p><div class="b-actions">'+btn(B,'Done','focus-discard','','b-primary')+'</div>');
  }
  if(f.running)startClock(B);
- return B.card(f.phase==='focus'?'Focus block':'Recovery break','<h3>'+B.escape(f.phase==='focus'?f.title:'Rest your attention')+'</h3><div id="cog-clock" style="text-align:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums">'+display+'</div><p class="b-muted" style="text-align:center">'+(f.running?'Timer running':'Paused')+' · Keep Becoming visible. No background alarm is promised.</p><div class="b-actions">'+btn(B,f.running?'Pause':'Resume','focus-toggle','','b-primary')+btn(B,f.phase==='focus'?'Finish early':'End break','focus-finish')+btn(B,'Discard','focus-discard')+'</div>');
+ return B.card(f.phase==='focus'?'Focus block':'Recovery break','<h3>'+B.escape(f.phase==='focus'?f.title:'Rest your attention')+'</h3><div id="cog-clock" style="text-align:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums">'+display+'</div><p class="b-muted" style="text-align:center">'+(f.running?'Timer running':'Paused')+' · Keep Stamilevo: Becoming visible. No background alarm is promised.</p><div class="b-actions">'+btn(B,f.running?'Pause':'Resume','focus-toggle','','b-primary')+btn(B,f.phase==='focus'?'Finish early':'End break','focus-finish')+btn(B,'Discard','focus-discard')+'</div>');
 }
 function plan(B){
  var p=currentPlan(B),start=datePlus(B.today(),-6),ss=sessions(B).filter(function(r){return r.date>=start&&r.date<=B.today()&&(p.domains||[]).includes(r.domain)}),days=new Set(ss.map(function(r){return r.date})),minutes=ss.reduce(function(n,r){return n+Number(r.minutes||0)},0);
@@ -2954,10 +2954,10 @@ function bdTodayTile(k,s){
 }
 function bdDashboard(){
  const s=bdToday(),written=!!bjData().daily[s.day],total=s.visible.length;
- return '<div class="b-intro bd-hero"><div class="bd-hero-line"><h2>Today in Becoming</h2><p>'+esc(pd(s.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</p></div><div class="bd-overview"><span><strong>'+s.active+'/'+total+'</strong><small>pillars</small></span><span><strong>'+s.entries+'</strong><small>activities</small></span><span><strong>'+(written?'✓':'—')+'</strong><small>journal</small></span></div></div>'+
+ return '<div class="b-intro bd-hero"><div class="bd-hero-line"><h2>Today’s growth</h2><p>'+esc(pd(s.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</p></div><div class="bd-overview"><span><strong>'+s.active+'/'+total+'</strong><small>pillars</small></span><span><strong>'+s.entries+'</strong><small>activities</small></span><span><strong>'+(written?'✓':'—')+'</strong><small>journal</small></span></div></div>'+
  '<nav class="bd-actions" aria-label="Daily actions">'+bButton('Today’s journal','journal','class="b-primary"')+bButton('Progress Dashboard','insights')+'</nav>'+
  '<div class="b-grid b-growth-grid">'+s.visible.map(k=>bdTodayTile(k,s)).join('')+bdTodayTile('goals',s)+'</div>'+
- '<nav class="b-dashboard-tools bd-bottom" aria-label="Becoming tools">'+bButton('Personalise','personalise')+'</nav>';
+ '<nav class="b-dashboard-tools bd-bottom" aria-label="Stamilevo: Becoming tools">'+bButton('Personalise','personalise')+'</nav>';
 }
 /* END GENERATED BECOMING MODULES */
 /* Copyright (c) 2026 Salim El Khoury. All Rights Reserved for proprietary material. Third-party rights and the applicable terms in LICENSE and legal/THIRD-PARTY.md prevail. */
@@ -3014,7 +3014,7 @@ function privacySettings(){
     '<button type="button" class="settings-action" data-a="privacy-standard" aria-pressed="'+!privateLaunch+'">Standard</button>'+
     '<button type="button" class="settings-action" data-a="privacy-private" aria-pressed="'+privateLaunch+'">Private</button></div>'+
     '<p class="hp">Private hides your records at launch. Reveal or hide them here without changing the next-launch preference.</p>'+
-    '<button type="button" class="settings-action" data-a="'+(privacyHidden?'privacy-reveal-session':'privacy-hide-session')+'">'+(privacyHidden?'Reveal records for this session':'Hide records now')+'</button><div class="privacy-demo"><h4>Show someone Becoming</h4><p class="hp">Explore with sample data only. Demo changes aren’t saved.</p>'+
+    '<button type="button" class="settings-action" data-a="'+(privacyHidden?'privacy-reveal-session':'privacy-hide-session')+'">'+(privacyHidden?'Reveal records for this session':'Hide records now')+'</button><div class="privacy-demo"><h4>Show someone Stamilevo: Becoming</h4><p class="hp">Explore with sample data only. Demo changes aren’t saved.</p>'+
     '<button type="button" class="settings-action" data-a="privacy-demo">Start demo</button></div>'+
     (privacyMessage?'<p class="hp" role="alert">'+esc(privacyMessage)+'</p>':'')+'</div>'
 }
@@ -3112,11 +3112,11 @@ function home(){
     LK.forEach(function(k){D[k]=lsD(k)});p=progress(isT);
   }
   var progressControl=privacyHidden?'<span class="cap home-private-progress" aria-label="Progress hidden"><b>···</b><span class="bar"></span></span>':
-    '<button type="button" class="cap becoming-entry" data-go="Becoming" title="Open Becoming" aria-label="Open Becoming, daily progress '+p[0]+' of '+p[1]+'"><b>'+sectionChart+p[0]+'/'+p[1]+'</b><span class="bar"><i style="width:'+(p[1]?p[0]/p[1]*100:0)+'%"></i></span></button>';
-  return '<div class="hdr"><div class="home-brand"><img class="home-brand-mark" src="./assets/praxis-circle-mark.svg" width="42" height="42" alt=""><div><h1 class="home-wordmark">Praxis</h1><p class="tag home-tagline">Your life, in every tense.</p></div></div><div class="rt">'+(demoMode?'<button class="privacy-exit" type="button" data-demo-exit title="Exit demo">Exit demo</button>':'')+progressControl+(demoMode?'':privacyEye())+'<button class="ib" data-go="Settings" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="praxis-cog-face" x1="0%" y1="0%" x2="36%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="34%" stop-color="#f7fbff"/><stop offset="54%" stop-color="#ccd9e7"/><stop offset="73%" stop-color="#9cb0c7"/><stop offset="100%" stop-color="#eef5ff"/></linearGradient><linearGradient id="praxis-cog-rim" x1="8%" y1="0%" x2="30%" y2="100%"><stop offset="0%" stop-color="#8295ad"/><stop offset="33%" stop-color="#b9c7d7"/><stop offset="100%" stop-color="#415875"/></linearGradient></defs><path d="M9.5 2.5h5l.5 2.7 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.5 2.7h-5L9 18.8l-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.4 9.5l2.5-4.3 2.6.9L9 5.2z M15.4 12a3.4 3.4 0 1 0-6.8 0 3.4 3.4 0 1 0 6.8 0z" fill="#5b708b" stroke="#526984" stroke-width=".55" stroke-linejoin="round" fill-rule="evenodd" transform="translate(0 .75)"/><path d="M9.5 2.5h5l.5 2.7 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.5 2.7h-5L9 18.8l-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.4 9.5l2.5-4.3 2.6.9L9 5.2z M15.4 12a3.4 3.4 0 1 0-6.8 0 3.4 3.4 0 1 0 6.8 0z" fill="url(#praxis-cog-face)" stroke="url(#praxis-cog-rim)" stroke-width=".72" stroke-linejoin="round" fill-rule="evenodd"/><path d="M9.9 3.1H14m-8.6 3 2.1.7m9.2 0 2.1-.7" stroke="#fff" stroke-width=".55" stroke-linecap="round" fill="none"/></svg></button></div></div>'+
+    '<button type="button" class="cap becoming-entry" data-go="Becoming" title="Open Stamilevo: Becoming" aria-label="Open Stamilevo: Becoming, daily progress '+p[0]+' of '+p[1]+'"><b>'+sectionChart+p[0]+'/'+p[1]+'</b><span class="bar"><i style="width:'+(p[1]?p[0]/p[1]*100:0)+'%"></i></span></button>';
+  return '<div class="hdr"><div class="home-brand"><img class="home-brand-mark" src="./assets/becoming-circle-mark.svg" width="42" height="42" alt=""><div><h1 class="home-wordmark">Stamilevo: Becoming</h1><p class="tag home-tagline">Your potential, in motion.</p></div></div><div class="rt">'+(demoMode?'<button class="privacy-exit" type="button" data-demo-exit title="Exit demo">Exit demo</button>':'')+progressControl+(demoMode?'':privacyEye())+'<button class="ib" data-go="Settings" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="praxis-cog-face" x1="0%" y1="0%" x2="36%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="34%" stop-color="#f7fbff"/><stop offset="54%" stop-color="#ccd9e7"/><stop offset="73%" stop-color="#9cb0c7"/><stop offset="100%" stop-color="#eef5ff"/></linearGradient><linearGradient id="praxis-cog-rim" x1="8%" y1="0%" x2="30%" y2="100%"><stop offset="0%" stop-color="#8295ad"/><stop offset="33%" stop-color="#b9c7d7"/><stop offset="100%" stop-color="#415875"/></linearGradient></defs><path d="M9.5 2.5h5l.5 2.7 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.5 2.7h-5L9 18.8l-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.4 9.5l2.5-4.3 2.6.9L9 5.2z M15.4 12a3.4 3.4 0 1 0-6.8 0 3.4 3.4 0 1 0 6.8 0z" fill="#5b708b" stroke="#526984" stroke-width=".55" stroke-linejoin="round" fill-rule="evenodd" transform="translate(0 .75)"/><path d="M9.5 2.5h5l.5 2.7 1.5.9 2.6-.9 2.5 4.3-2.1 1.8v1.4l2.1 1.8-2.5 4.3-2.6-.9-1.5.9-.5 2.7h-5L9 18.8l-1.5-.9-2.6.9-2.5-4.3 2.1-1.8v-1.4L2.4 9.5l2.5-4.3 2.6.9L9 5.2z M15.4 12a3.4 3.4 0 1 0-6.8 0 3.4 3.4 0 1 0 6.8 0z" fill="url(#praxis-cog-face)" stroke="url(#praxis-cog-rim)" stroke-width=".72" stroke-linejoin="round" fill-rule="evenodd"/><path d="M9.9 3.1H14m-8.6 3 2.1.7m9.2 0 2.1-.7" stroke="#fff" stroke-width=".55" stroke-linecap="round" fill="none"/></svg></button></div></div>'+
   dpanel()+
   '<div class="grid'+(privacyHidden?' grid-private':'')+'">'+['Habits','To-do','Events','Medicine'].map(function(k){return card(k,!privacyHidden&&(real(k)||isT))}).join('')+'</div>'+
-  '<div class="home-card-spacer" aria-hidden="true"></div>'+wide('Groceries')+wide('Notes')+'<button type="button" class="becoming-launch" data-go="Becoming" aria-label="Becoming, personal growth"'+(privacyHidden?' disabled title="Reveal personal details on Home first"':'')+'><span class="becoming-launch-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M12 13c-6 0-8-4-8-8 5 0 8 3 8 8zm0 4c5 0 8-3 8-8-5 0-8 3-8 8zM7 21h10"/><path d="m12 3 .7 1.7L14.4 5.4l-1.7.7L12 7.8l-.7-1.7-1.7-.7 1.7-.7z"/></svg></span><span class="becoming-launch-text"><strong>Becoming</strong><small>Become who you choose to be.</small></span><span class="becoming-launch-arrow" aria-hidden="true">'+(privacyHidden?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="becoming-chevron" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l6 7-6 7"/></svg>')+'</span></button>'}
+  '<div class="home-card-spacer" aria-hidden="true"></div>'+wide('Groceries')+wide('Notes')+'<button type="button" class="becoming-launch" data-go="Becoming" aria-label="Stamilevo: Becoming, personal growth"'+(privacyHidden?' disabled title="Reveal personal details on Home first"':'')+'><span class="becoming-launch-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M12 13c-6 0-8-4-8-8 5 0 8 3 8 8zm0 4c5 0 8-3 8-8-5 0-8 3-8 8zM7 21h10"/><path d="m12 3 .7 1.7L14.4 5.4l-1.7.7L12 7.8l-.7-1.7-1.7-.7 1.7-.7z"/></svg></span><span class="becoming-launch-text"><strong>Stamilevo: Becoming</strong><small>Your potential, in motion.</small></span><span class="becoming-launch-arrow" aria-hidden="true">'+(privacyHidden?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'<svg class="becoming-chevron" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l6 7-6 7"/></svg>')+'</span></button>'}
 var sectionChart='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V8M18 20v-9"/></svg>';
 function sectionHeader(title,subtitle,bubble){
   var home='<button type="button" class="section-home" data-go="Home" aria-label="Home" title="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.3 12 3.5l8.5 6.8M5.5 9.1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-10M10 20.1v-5.2h4v5.2"/></svg></button>';
@@ -3127,7 +3127,7 @@ function sectionHeader(title,subtitle,bubble){
   return '<div class="hh section-header becoming-section-header'+(branding?' becoming-root-header':'')+'"><h1'+(branding?' class="becoming-brand-title" aria-label="Stamilevo: Becoming"':'')+'>'+ (branding?'<img class="becoming-brand-mark" src="./assets/becoming-circle-mark.svg" width="42" height="42" alt=""><span class="becoming-brand-stack"><span class="becoming-brand-prefix">Stamilevo:</span><img class="becoming-wordmark-image" src="./assets/becoming-wordmark.svg" width="152" alt="Becoming"></span>':esc(title))+'</h1>'+controls+
     '<p class="tag section-subtitle">'+esc(subtitle)+'</p>'+(bubble||'')+'</div>';
 }
-function settingsReturnButton(){return settingsReturnBecoming&&!privacyHidden?'<button type="button" class="bk becoming-return" data-return-becoming>‹ Back to Becoming</button>':''}
+function settingsReturnButton(){return settingsReturnBecoming&&!privacyHidden?'<button type="button" class="bk becoming-return" data-return-becoming>‹ Back to Stamilevo: Becoming</button>':''}
 function sectionProgress(label,done,total){
   return '<div class="hcap section-progress" role="group" aria-label="'+esc(label+': '+done+' of '+total)+'">'+
     '<span>'+sectionChart+esc(label)+' · '+done+'/'+total+'</span><div class="bar" aria-hidden="true"><i style="width:'+(total?100*done/total:0)+'%"></i></div></div>';
@@ -3166,7 +3166,7 @@ function backupStatus(){
   try{stamp=localStorage.getItem(BK)||'';since=localStorage.getItem(BK+'-since')||''}catch(ignore){}
   var confirmed=Date.parse(stamp),when=Number.isFinite(confirmed)?confirmed:Date.parse(since),age=(Date.now()-when)/864e5;
   var label=Number.isFinite(confirmed)?'Last copy confirmed: '+new Date(confirmed).toLocaleDateString():'No safe copy confirmed yet.';
-  return {label:label,warning:age>=14?'Backup overdue (14 days or more). Save a fresh copy in Files.':age>=7?'Becoming hasn’t seen a confirmed backup in at least 7 days.':''}
+  return {label:label,warning:age>=14?'Backup overdue (14 days or more). Save a fresh copy in Files.':age>=7?'Stamilevo: Becoming hasn’t seen a confirmed backup in at least 7 days.':''}
 }
 function backupNotice(){
   if(privacyHidden||demoMode)return '';
@@ -3179,7 +3179,7 @@ function backupNotice(){
   return '<p class="hp" role="status">'+esc(status.warning)+' <button class="ib" data-go="Settings">Backup settings</button></p>'
 }
 function exportBackup(){
-  if(hbad){alert('Becoming data is in recovery mode. Save the unreadable data instead.');return}
+  if(hbad){alert('Stamilevo: Becoming data is in recovery mode. Save the unreadable data instead.');return}
   var now=new Date().toISOString(),p={app:BACKUP_APP,schemaVersion:4,createdAt:now,data:HS};
   try{
     validState(HS);downloadFile(p,'becoming-backup-'+now.slice(0,10)+'.json');pendingBackup=now;try{localStorage.setItem(BK+'-pending',now)}catch(ignore){}render()
@@ -3187,8 +3187,8 @@ function exportBackup(){
 }
 function confirmBackupCopy(){
   if(!pendingBackup)return;
-  if(!confirm('Have you opened Files and checked that your Becoming JSON copy is present in a private folder, such as iCloud Drive?'))return;
-  try{localStorage.setItem(BK,pendingBackup);pendingBackup='';localStorage.removeItem(BK+'-pending');render()}catch(e){alert('The copy may be safe, but Becoming could not save the confirmation on this device.')}
+  if(!confirm('Have you opened Files and checked that your Stamilevo: Becoming JSON copy is present in a private folder, such as iCloud Drive?'))return;
+  try{localStorage.setItem(BK,pendingBackup);pendingBackup='';localStorage.removeItem(BK+'-pending');render()}catch(e){alert('The copy may be safe, but Stamilevo: Becoming could not save the confirmation on this device.')}
 }
 function recoveryDownload(previous){
   try{
@@ -3226,13 +3226,13 @@ function restoreBackup(file){
       // ownership claims over restored habit logs.
       incoming.becoming=JSON.parse(JSON.stringify(incoming.becoming));incoming.becoming.credits={};incoming.becoming.suppressed={};
       Object.values(incoming.becoming.records).forEach(function(list){list.forEach(function(r){delete r.habitCredit})});
-      details+=' This backup predates the Becoming dashboard. Your existing growth records will stay on this device.';
+      details+=' This backup predates the Stamilevo: Becoming dashboard. Your existing growth records will stay on this device.';
     }else if(incoming.becoming!==undefined){
       if(incoming.becoming.journal===undefined&&bjHasRecords(HS.becoming?.journal)){incoming.becoming=Object.assign({},incoming.becoming,{journal:HS.becoming.journal});details+=' This backup predates the journal. Your existing journal entries will remain.';}else if(incoming.becoming.journal!==undefined){details+=' The journal will be replaced with the entries in this backup.';}
       var growthCount=Object.values(incoming.becoming.records).reduce(function(n,list){return n+list.length},0);
-      details+=' Becoming will be replaced with '+growthCount+' growth records and '+incoming.becoming.journeys.length+' journeys from this backup.';
+      details+=' Stamilevo: Becoming will be replaced with '+growthCount+' growth records and '+incoming.becoming.journeys.length+' journeys from this backup.';
     }
-    if(!confirm('Replace the records on this device with '+count+' records from the backup? Becoming will keep a local copy of the prior data when available.'+details))return;
+    if(!confirm('Replace the records on this device with '+count+' records from the backup? Stamilevo: Becoming will keep a local copy of the prior data when available.'+details))return;
     if(!writeState(incoming,true)){alert(storageIssue);render();return}
     try{localStorage.removeItem(BK);localStorage.removeItem(BK+'-since');localStorage.removeItem(BK+'-pending')}catch(ignore){}
     noteBackupSince();pendingBackup='';view='Becoming';bReset();render();alert('Backup restored. Export a fresh copy and verify it in Files.')
@@ -3243,7 +3243,7 @@ function backupSettings(){
   var s=backupStatus(),snapshot=false;
   try{snapshot=localStorage.getItem(PK)!==null}catch(ignore){}
   return '<h3>Backup &amp; restore</h3><p class="hp settings-backup-status" role="status">'+esc(s.label)+'</p>'+(s.warning?'<p class="hp">'+esc(s.warning)+'</p>':'')+
-    '<p class="hp">Export a JSON backup, then open it in Files to verify it was saved. Keep it in a private folder, such as iCloud Drive. Becoming cannot save or verify that copy for you. The file is not encrypted.</p>'+
+    '<p class="hp">Export a JSON backup, then open it in Files to verify it was saved. Keep it in a private folder, such as iCloud Drive. Stamilevo: Becoming cannot save or verify that copy for you. The file is not encrypted.</p>'+
     '<div class="settings-actions">'+
     (hbad?'<button type="button" class="settings-action settings-action-primary" data-a="raw-recovery">Save unreadable data</button>':'<button type="button" class="settings-action settings-action-primary" data-a="export">Export JSON backup</button>')+
     (pendingBackup?'<button type="button" class="settings-action" data-a="confirm-copy">I verified my copy in Files</button>':'')+
@@ -3412,7 +3412,7 @@ function lookupSettings(){
 }
 function lookupPage(){
   if(privacyHidden)return '<div class="sv settings-page">'+sectionHeader('Custom lists','Reveal in Settings to manage personal choices.')+'<button class="bk" data-go="Settings">‹ Back</button></div>';
-  return '<div class="sv settings-page lookup-page">'+sectionHeader('Custom lists','Manage dropdown choices throughout Becoming.')+
+  return '<div class="sv settings-page lookup-page">'+sectionHeader('Custom lists','Manage dropdown choices throughout Stamilevo: Becoming.')+
     '<button class="bk lookup-back" type="button" data-go="Settings">‹ Back</button><div class="wc lookup-settings"><p class="hp">Built-in choices are protected. Rename, merge or delete your own choices without deleting any records.</p>'+lookupKinds().map(lookupManager).join('')+'</div></div>'
 }
 document.addEventListener?.('click',function(e){
@@ -3587,7 +3587,7 @@ function praxisUpdateBlockReason(){
   if(bStates.meditation?.timer||bStates.meditation?.logDraft)return 'Finish or cancel your meditation session first.';
   if(bStates.fitness?.draft)return 'Save or cancel your workout or fitness draft first.';
   if(bStates.cognition?.focus||bStates.cognition?.train||bStates.cognition?.flash?.mode==='edit')return 'Finish or cancel cognitive practice first.';
-  if(Object.values(bStates).some(s=>s?.draft))return 'Save or cancel your Becoming draft first.';
+  if(Object.values(bStates).some(s=>s?.draft))return 'Save or cancel your Stamilevo: Becoming draft first.';
   return '';
 }
 function render(){
@@ -3650,11 +3650,11 @@ function failWrite(message){
 }
 function writeState(candidate,allowRecovery){
   if(demoMode){if(allowRecovery)return false;validState(candidate);HS=candidate;return true}
-  if(hbad&&!allowRecovery)return failWrite('Becoming is in recovery mode. Restore a valid backup before making edits.');
+  if(hbad&&!allowRecovery)return failWrite('Stamilevo: Becoming is in recovery mode. Restore a valid backup before making edits.');
   try{
     validState(candidate);
     var next=JSON.stringify(candidate),before=localStorage.getItem(SK);
-    if(before!==committedRaw)return failWrite('Becoming data changed in another window. Reopen the app before editing.');
+    if(before!==committedRaw)return failWrite('Stamilevo: Becoming data changed in another window. Reopen the app before editing.');
     if(allowRecovery&&before!==null){
       // If the snapshot cannot fit, do not replace the primary record.
       var previous=localStorage.getItem(PK),snapshot=JSON.stringify({raw:before,createdAt:new Date().toISOString()});
@@ -3674,7 +3674,7 @@ function loadPraxis(){
     if(committedRaw!==null){
       recoveryRaw=committedRaw;HS=validState(JSON.parse(committedRaw));committedState=committedRaw;recoveryRaw=null;return
     }
-  }catch(e){hbad=true;storageIssue='Existing Becoming data could not be read. Preserve it in Settings before restoring a backup.'}
+  }catch(e){hbad=true;storageIssue='Existing Stamilevo: Becoming data could not be read. Preserve it in Settings before restoring a backup.'}
 }
 var REVIEW_FIELDS=['worked','blocked','change','focus','action'];
 /* Calendar reminders: export separate recurring copies, never claim a native sync.
@@ -3749,7 +3749,7 @@ function validState(d) {
   })}
   function integer(x,a,b){return Number.isInteger(x)&&x>=a&&x<=b}
   function days(xs){return Array.isArray(xs)&&xs.every(function(x){return integer(x,0,6)})}
-  if(!validObject(d)||d.v!==1||!Array.isArray(d.habits)||!Array.isArray(d.cats)||!d.cats.every(function(x){return typeof x==='string'})||!validObject(d.log)||!validObject(d.lists))throw Error('Backup does not contain a complete Becoming data structure.');
+  if(!validObject(d)||d.v!==1||!Array.isArray(d.habits)||!Array.isArray(d.cats)||!d.cats.every(function(x){return typeof x==='string'})||!validObject(d.log)||!validObject(d.lists))throw Error('Backup does not contain a complete Stamilevo: Becoming data structure.');
   if(!validEventCategories(d.eventCustomCategories))throw Error('Backup contains invalid event categories.');
   var allowedEventCategories=EVENT_CATEGORIES.concat(d.eventCustomCategories||[]);
   var ok=uniqueIds(d.habits,function(x){
@@ -3764,15 +3764,15 @@ function validState(d) {
       return validDay(day)&&Array.isArray(xs)&&xs.every(function(x){return ['skip','x','done'].includes(x)||slots.includes(x)})
     })
   });
-  if(!ok||!validPurchaseTypes(d.purchaseCustomTypes)||!validTodoCategories(d.taskCategories)||!noteOptionsValid(d.noteCategories,noteDefaultCategories())||!validCalendarLinks(d.calendarLinks)||(d.reviews!==undefined&&!validReviews(d.reviews))||(d.becoming!==undefined&&!validBecoming(d.becoming)))throw Error('Backup contains invalid Becoming records. Existing data was not replaced.');
+  if(!ok||!validPurchaseTypes(d.purchaseCustomTypes)||!validTodoCategories(d.taskCategories)||!noteOptionsValid(d.noteCategories,noteDefaultCategories())||!validCalendarLinks(d.calendarLinks)||(d.reviews!==undefined&&!validReviews(d.reviews))||(d.becoming!==undefined&&!validBecoming(d.becoming)))throw Error('Backup contains invalid Stamilevo: Becoming records. Existing data was not replaced.');
   if(['Events','Medicine','Groceries','Notes'].some(k=>d.lists[k].length))throw Error('This backup contains unrelated organizer records. This app restores only its own backups.');
   return d
 }
 function prepareBackup(p){
-  if(!validObject(p)||p.app!==BACKUP_APP||!validObject(p.data))throw Error('Not a Becoming backup.');
+  if(!validObject(p)||p.app!==BACKUP_APP||!validObject(p.data))throw Error('Not a Stamilevo: Becoming backup.');
   if(p.schemaVersion===4)return validState(p.data);
 
-  throw Error('Unsupported Becoming backup version.')
+  throw Error('Unsupported Stamilevo: Becoming backup version.')
 }
 function freshStore(){
   var lists={};
@@ -4723,7 +4723,7 @@ function eventCalendarRule(x){
 }
 function eventCalendarFile(item){
   var o=item.eventOptions||{},day=icsDate(item.date),timed=!!item.time;
-  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Praxis//Events//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stamilevo Becoming//Events//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:becoming-'+item.id+'@becoming.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),
     'SUMMARY:'+icsText(item.name)];
   if(timed){
@@ -4763,7 +4763,7 @@ async function openCalendarPayload(file,k,commit){
     if(view!==k||listEditorOpen||privacyHidden||demoMode||!commit()){await cache.delete(url.href);return}
     location.href=url.href
   }catch(e){
-    calendarStatusSection=k;calendarStatus='Calendar could not open. Your Becoming data is saved. Reopen Becoming online and retry the Calendar reminder.';
+    calendarStatusSection=k;calendarStatus='Calendar could not open. Your Stamilevo: Becoming data is saved. Reopen Stamilevo: Becoming online and retry the Calendar reminder.';
     if(view===k&&!listEditorOpen&&!privacyHidden)render()
   }
 }
@@ -4839,12 +4839,12 @@ function calMedicineSchedule(x){
       for(var m=phase;m<1440;m+=step)times.push(medClock(m));
       return times.map(function(t,i){
         var first=calFirst(start,end,function(d,key){return medSlotsForDate(p,key).some(function(slot){return slot.time===t})});
-        return first?calSpec('medicine-'+x.id+'-'+i,'Praxis · Medicine reminder',first,t,'FREQ=DAILY',end,x.calendarReminder):null
+        return first?calSpec('medicine-'+x.id+'-'+i,'Stamilevo: Becoming · Medicine reminder',first,t,'FREQ=DAILY',end,x.calendarReminder):null
       }).filter(Boolean)
     }
     var firstHour=calFirst(start,end,function(d,key){return medDue(p,key)&&key>=start});
     if(!firstHour)return [];
-    return [calSpec('medicine-'+x.id+'-0','Praxis · Medicine reminder',firstHour,medSlotsForDate(p,firstHour)[0].time,'FREQ=HOURLY;INTERVAL='+p.every,end,x.calendarReminder)]
+    return [calSpec('medicine-'+x.id+'-0','Stamilevo: Becoming · Medicine reminder',firstHour,medSlotsForDate(p,firstHour)[0].time,'FREQ=HOURLY;INTERVAL='+p.every,end,x.calendarReminder)]
   }
   if(p.kind==='daily')rule='FREQ=DAILY';
   else if(p.kind==='weekdays')rule='FREQ=WEEKLY;'+calDayRule(p.days.map(function(d){return (d+1)%7}))+';WKST=MO';
@@ -4855,7 +4855,7 @@ function calMedicineSchedule(x){
   if(new Set(times).size!==times.length)throw Error('Choose different reminder times for each dose.');
   var first=calFirst(start,end,function(d,key){return medDue(p,key)});
   if(!first)return [];
-  return times.map(function(t,i){return calSpec('medicine-'+x.id+'-'+i,'Praxis · Medicine reminder',first,t,rule,end,x.calendarReminder)})
+  return times.map(function(t,i){return calSpec('medicine-'+x.id+'-'+i,'Stamilevo: Becoming · Medicine reminder',first,t,rule,end,x.calendarReminder)})
 }
 function calEventSchedule(x){
   if(!x||!validDay(x.date)||/^cancell?ed$/i.test(x.status||''))return [];
@@ -4875,7 +4875,7 @@ function calEventSchedule(x){
   Object.entries(o.exceptions||{}).forEach(function(e){
     if(!e[1].cancelled)out.push(spec(x.id+'-occ-'+e[0],e[1],e[1].date,'',''))
   });
-  if(out.length>12)throw Error('Calendar export supports up to 11 individually edited occurrences per repeating event. Keep the other changes in Praxis or split the series.');
+  if(out.length>12)throw Error('Calendar export supports up to 11 individually edited occurrences per repeating event. Keep the other changes in Stamilevo: Becoming or split the series.');
   return out
 }
 function calSpecs(k,x){
@@ -4884,7 +4884,7 @@ function calSpecs(k,x){
 }
 function calFile(spec){
   var day=icsDate(spec.date),timed=!!spec.time;
-  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Becoming//Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stamilevo Becoming//Calendar//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:becoming-'+spec.id+'@becoming.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),'SUMMARY:'+icsText(spec.name)];
   if(timed){lines.push('DTSTART:'+day+'T'+icsTime(spec.time));if(spec.end)lines.push('DTEND:'+icsDate(spec.endDate||spec.date)+'T'+icsTime(spec.end))}
   else lines.push('DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+icsDate(dk(addD(pd(spec.endDate||spec.date),1))));
@@ -4983,7 +4983,7 @@ async function calAdvance(job){
   var l=calFind(job.section,job.id);if(!l||calendarBusy)return;
   var removing=l.removing,s=removing?l.copies[0]:l.pending[0];if(!s)return;
   calendarBusy=true;
-  // After leaving Praxis we cannot verify what was added, removed or cancelled.
+  // After leaving Stamilevo: Becoming we cannot verify what was added, removed or cancelled.
   // Keep an exact copy of the UID for later reopening, and require an explicit
   // user confirmation before dropping an old UID from the removal queue.
   try{await openCalendarPayload(calFile(s),job.section,function(){
@@ -5063,7 +5063,7 @@ function calMedFields(x){
   return '<label for="med-cal-alert">Reminder</label><select id="med-cal-alert">'+calOptions(x.calendarReminder||'')+'</select>'+
     (x.calendarReminder?((['weekly','monthly'].includes(x.kind)?x.slots.slice(0,1):x.slots).map(function(s,i){
       return s.when==='exact'?'':'<label for="med-cal-time-'+i+'">Dose '+(i+1)+' · Calendar time</label><input type="time" id="med-cal-time-'+i+'" value="'+esc(x.calendarTimes?.[i]||'')+'">'
-    }).join('')+'<p class="hp">Calendar alerts use a private title (“Praxis · Medicine reminder”), without a medicine name or dose. Choose the times prescribed for you, then confirm each Calendar copy.</p>'):'')
+    }).join('')+'<p class="hp">Calendar alerts use a private title (“Stamilevo: Becoming · Medicine reminder”), without a medicine name or dose. Choose the times prescribed for you, then confirm each Calendar copy.</p>'):'')
 }
 
 
@@ -5083,7 +5083,7 @@ function listEditor(k){
     (k==='Notes'||k==='To-do'?'<label for="gb">Details</label><textarea id="gb" rows="3">'+esc(x.body||'')+'</textarea>':'')+
     '</div><p id="list-editor-error" role="alert" class="ms" hidden></p><div class="list-editor-actions">'+
     '<button type="button" class="bk" data-a="gx">‹ Back</button><button type="submit" class="add" data-a="ga" data-i="'+esc(k)+'">'+(editing?'Save changes':'Save '+LIST_ITEM_KIND[k])+'</button></div>'+
-    (k==='Events'&&!demoMode&&x.status!=='cancelled'?'<button type="submit" class="add calendar-add" data-calendar-add>'+(editing&&(calFind(k,x.id)||!x.calendarKnown)?'Save &amp; Update Calendar':'Save &amp; Add to Calendar')+'</button><p class="event-hint calendar-copy-hint">When editing, remove the old entry in Apple Calendar, then add its replacement. For a repeating event this replaces the Calendar series and any individually changed dates; Becoming cannot verify Apple Calendar changes.</p>':'')+'</form></div>'
+    (k==='Events'&&!demoMode&&x.status!=='cancelled'?'<button type="submit" class="add calendar-add" data-calendar-add>'+(editing&&(calFind(k,x.id)||!x.calendarKnown)?'Save &amp; Update Calendar':'Save &amp; Add to Calendar')+'</button><p class="event-hint calendar-copy-hint">When editing, remove the old entry in Apple Calendar, then add its replacement. For a repeating event this replaces the Calendar series and any individually changed dates; Stamilevo: Becoming cannot verify Apple Calendar changes.</p>':'')+'</form></div>'
 }
 function focusListScreen(id){
   var target=document.getElementById(id);
@@ -5469,7 +5469,7 @@ function medChangeLife(x,action){
     if(last&&!last.end)last.end=now;
     updated.status='active';
   }else{
-    if(!confirm((action==='archive'?'Discontinue':'Pause')+' this medication in Praxis? Its existing history will be kept.'))return;
+    if(!confirm((action==='archive'?'Discontinue':'Pause')+' this medication in Stamilevo: Becoming? Its existing history will be kept.'))return;
     if(!last||last.end)periods.push({start:now,end:''});
     updated.status=action==='archive'?'archived':'inactive'
   }
@@ -5508,12 +5508,12 @@ function medPDF(title,lines,subtitle,accent){
     canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');
     ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
     ctx.fillStyle=accent||'#9f4265';ctx.fillRect(margin,54,W-margin*2,5);
-    ctx.font='bold 37px system-ui, sans-serif';ctx.fillStyle='#18243e';ctx.fillText('Praxis · '+title,margin,110);
+    ctx.font='bold 37px system-ui, sans-serif';ctx.fillStyle='#18243e';ctx.fillText('Stamilevo: Becoming · '+title,margin,110);
     ctx.font='21px system-ui, sans-serif';ctx.fillStyle='#53627a';ctx.fillText((subtitle||'Private medication records')+' · '+new Date().toLocaleDateString('en-GB'),margin,148);
     y=195;page++
   }
   function finish(){
-    ctx.font='18px system-ui, sans-serif';ctx.fillStyle='#53627a';ctx.fillText('Praxis  |  '+page,margin,H-45);
+    ctx.font='18px system-ui, sans-serif';ctx.fillStyle='#53627a';ctx.fillText('Stamilevo: Becoming  |  '+page,margin,H-45);
     var raw=atob(canvas.toDataURL('image/jpeg',.88).split(',')[1]);pages.push(Uint8Array.from(raw,function(c){return c.charCodeAt(0)}))
   }
   function wrap(text,max){
@@ -5578,7 +5578,7 @@ function medReportLines(history){
 function medExportPDF(history){
   if(privacyHidden||hbad)return;
   try{
-    var blob=medPDF(history?'Dose history':'Medication list',medReportLines(history)),name='Praxis-'+(history?'Dose-History':'Medication-List')+'-'+dk(new Date())+'.pdf';
+    var blob=medPDF(history?'Dose history':'Medication list',medReportLines(history)),name='Stamilevo-Becoming-'+(history?'Dose-History':'Medication-List')+'-'+dk(new Date())+'.pdf';
     var file=typeof File==='function'?new File([blob],name,{type:'application/pdf'}):null;
     function download(){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
     if(file&&navigator.canShare?.({files:[file]})){navigator.share({files:[file],title:name}).catch(function(e){if(e.name!=='AbortError')download()})}else download()
@@ -5620,7 +5620,7 @@ function medEditor(){
   }).join('')+'</div>':'';
   var monthly=x.kind==='monthly'?'<label for="med-month-day">Day of the month</label><select id="med-month-day" required><option value="">Choose the calendar date</option>'+
     Array.from({length:31},function(_,i){var day=i+1;return '<option value="'+day+'"'+(day===x.monthDay?' selected':'')+'>'+day+'</option>'}).join('')+'</select>'+
-    '<p class="hp">If a month doesn’t have that date, Praxis won’t move or schedule a dose for that month.</p>':'';
+    '<p class="hp">If a month doesn’t have that date, Stamilevo: Becoming won’t move or schedule a dose for that month.</p>':'';
   var count=!single?'<label for="med-count">Doses per scheduled day</label><select id="med-count">'+Array.from({length:12},function(_,i){return '<option'+(i+1===x.slots.length?' selected':'')+'>'+(i+1)+'</option>'}).join('')+'</select>':'';
   var selection=first?'<label for="gn">Medication name</label><input id="gn" maxlength="80" required value="'+esc(x.name)+'">'+
     '<label for="gq">'+(legacy?'Existing dose / frequency':'Amount per dose')+'</label><input id="gq" maxlength="160" placeholder="'+(legacy?'':'As prescribed')+'" value="'+esc(x.dose)+'">'+
@@ -5851,7 +5851,7 @@ var PRAXIS_TOUR=[
  {title:'Privacy and backups',text:'Your records stay on this device. Open Settings to manage privacy, independent backups, linked habits, actions and updates.',target:'.becoming-settings',tone:'#365b80'}
 ];
 function praxisTourSettings(){
- return '<div class="wc tour-settings"><h3>Getting started</h3><p class="hp">Explore the sections and features of Becoming again.</p><button type="button" class="settings-action" data-praxis-tour="start">App tour</button></div>'
+ return '<div class="wc tour-settings"><h3>Getting started</h3><p class="hp">Explore the sections and features of Stamilevo: Becoming again.</p><button type="button" class="settings-action" data-praxis-tour="start">App tour</button></div>'
 }
 function praxisTourPosition(scroll){
   if(!praxisTourLayer||praxisTourIndex<0)return;
@@ -6190,7 +6190,7 @@ function noteCsvCell(v,numeric){
 }
 function noteExport(x,csv){
   if(privacyHidden||hbad)return;
-  var name='Praxis-'+x.name.replace(/[^a-z0-9]+/gi,'-').slice(0,60)+'-'+dk(new Date());
+  var name='Stamilevo-Becoming-'+x.name.replace(/[^a-z0-9]+/gi,'-').slice(0,60)+'-'+dk(new Date());
   try{
     if(csv){var fields=noteFields(x),lines=[fields.map(function(f){return noteCsvCell(f.name,false)}).join(',')].concat(noteRowItems(x).map(function(r){return fields.map(function(f){return noteCsvCell(noteFieldValueText(r.values[f.id],f),['number','currency'].includes(f.type))}).join(',')}));
       noteDownload(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),name+'.csv');return}

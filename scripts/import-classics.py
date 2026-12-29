@@ -60,4 +60,4 @@ for key,prefix,count,title,author,edition,source,commit in [
  assert len({l for day in days for l,_ in day['blocks']})==count
  result[key]={'title':title,'author':author,'edition':edition,'url':source,'commit':commit,'chapters':count,'words':wc,'days':days}
  print(key,count,wc,len(days),'days',min(x['words'] for x in days),max(x['words'] for x in days))
-Path('assets/praxis-classics.js').write_text('/* Historical public-domain texts; Standard Ebooks transcription contributions CC0 1.0. See in-app source credits and docs/Becoming.md. */\nvar PRAXIS_CLASSICS='+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n')
+Path('assets/praxis-classics.js').write_text('/* Historical public-domain texts; Standard Ebooks transcription contributions CC0 1.0. See in-app source credits and legal/THIRD-PARTY.md. */\nvar PRAXIS_CLASSICS='+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n')

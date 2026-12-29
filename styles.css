@@ -1990,3 +1990,6 @@ h1{background:linear-gradient(90deg,#2F6FE4,#7C5CE0);-webkit-background-clip:tex
 #app:not(.fit) .b-dashboard .becoming-root-header .section-subtitle{display:block;grid-column:1/-1;font-size:12px;line-height:1.2;padding-left:49px;margin-top:-1px}
 @media(max-width:360px){#app:not(.fit) .b-dashboard .becoming-root-header .section-subtitle{padding-left:43px}}
 .praxis-legal-brand strong{font-size:clamp(17px,5vw,29px);overflow-wrap:anywhere}
+
+/* Crisp silver-chrome lettering across the family, without a blurred glow. */
+.becoming-root-header .becoming-brand-prefix{font-size:14px;background:linear-gradient(180deg,#ffffff 5%,#f8fbff 35%,#bdcddd 69%,#8094ac 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#dce7f0;-webkit-text-stroke:.45px #526981;text-shadow:0 .5px 0 #465d79}

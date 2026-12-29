@@ -86,8 +86,8 @@ function bdTodayTile(k,s){
 }
 function bdDashboard(){
  const s=bdToday(),written=!!bjData().daily[s.day],total=s.visible.length;
- return '<div class="b-intro bd-hero"><div class="bd-hero-line"><h2>Today in Becoming</h2><p>'+esc(pd(s.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</p></div><div class="bd-overview"><span><strong>'+s.active+'/'+total+'</strong><small>pillars</small></span><span><strong>'+s.entries+'</strong><small>activities</small></span><span><strong>'+(written?'✓':'—')+'</strong><small>journal</small></span></div></div>'+
+ return '<div class="b-intro bd-hero"><div class="bd-hero-line"><h2>Today’s growth</h2><p>'+esc(pd(s.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+'</p></div><div class="bd-overview"><span><strong>'+s.active+'/'+total+'</strong><small>pillars</small></span><span><strong>'+s.entries+'</strong><small>activities</small></span><span><strong>'+(written?'✓':'—')+'</strong><small>journal</small></span></div></div>'+
  '<nav class="bd-actions" aria-label="Daily actions">'+bButton('Today’s journal','journal','class="b-primary"')+bButton('Progress Dashboard','insights')+'</nav>'+
  '<div class="b-grid b-growth-grid">'+s.visible.map(k=>bdTodayTile(k,s)).join('')+bdTodayTile('goals',s)+'</div>'+
- '<nav class="b-dashboard-tools bd-bottom" aria-label="Becoming tools">'+bButton('Personalise','personalise')+'</nav>';
+ '<nav class="b-dashboard-tools bd-bottom" aria-label="Stamilevo: Becoming tools">'+bButton('Personalise','personalise')+'</nav>';
 }

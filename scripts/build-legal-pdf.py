@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the readable Praxis legal package from the canonical legal source text.
+"""Generate the readable Stamilevo: Becoming legal package from the canonical legal source text.
 Requires Python 3 and reportlab (only for regeneration; not for runtime).
 The published PDF is included in the release and recovery archive.
 """
@@ -14,8 +14,8 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
 ROOT=Path(__file__).resolve().parents[1]
 FILES=['EULA.md','PRIVACY.md','IP-BRAND.md','THIRD-PARTY.md','LEGAL-REVIEW.md']
-VERSION='1.1'
-DATE='28 December 2026'
+VERSION='1.2'
+DATE='29 December 2026'
 INK=colors.HexColor('#213b53')
 MID=colors.HexColor('#4d687d')
 PALE=colors.HexColor('#eaf2fa')
@@ -65,7 +65,7 @@ def footer(canvas,doc):
     canvas.saveState();w,h=A4
     canvas.setStrokeColor(ACC);canvas.line(20*mm,16.5*mm,w-20*mm,16.5*mm)
     canvas.setFillColor(MID);canvas.setFont('Helvetica',8)
-    canvas.drawString(20*mm,11*mm,'PRAXIS  •  LEGAL PACKAGE  •  VERSION '+VERSION)
+    canvas.drawString(20*mm,11*mm,'STAMILEVO: BECOMING  •  LEGAL PACKAGE  •  VERSION '+VERSION)
     canvas.drawRightString(w-20*mm,11*mm,str(doc.page))
     canvas.restoreState()
 def main():
@@ -77,7 +77,7 @@ def main():
     assert terms['version']==VERSION and len(terms['fingerprint'])==64
     for document in terms['documents']:
         assert srcs[document['filename']].replace('\r\n','\n')==document['text']
-    story=[Spacer(1,18*mm),para('Becoming','cover'),para('Legal protection package','sub'),para('Version '+VERSION+'  |  '+DATE,'small'),Spacer(1,5*mm),
+    story=[Spacer(1,18*mm),para('Stamilevo: Becoming','cover'),para('Legal protection package','sub'),para('Version '+VERSION+'  |  '+DATE,'small'),Spacer(1,5*mm),
       para('Accepted document set SHA-256: '+terms['fingerprint'],'small'),
       para('Copyright © 2026 Salim El Khoury. All Rights Reserved for proprietary materials, subject to applicable law and third-party rights.'),
       para('End User License Agreement, Privacy Policy, intellectual property and brand notice, third-party attributions, and legal-review notes.'),
@@ -89,7 +89,7 @@ def main():
         story.append(PageBreak())
         story.extend(markdown_to_flow(srcs[n]))
     out=ROOT/'assets'/'Becoming-Legal-Package.pdf'
-    doc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=20*mm,leftMargin=20*mm,topMargin=20*mm,bottomMargin=23*mm,title='Becoming Legal Protection Package v'+VERSION,author='Salim El Khoury',subject='Proprietary licence, privacy, brand and third-party notices')
+    doc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=20*mm,leftMargin=20*mm,topMargin=20*mm,bottomMargin=23*mm,title='Stamilevo: Becoming Legal Protection Package v'+VERSION,author='Salim El Khoury',subject='Proprietary licence, privacy, brand and third-party notices')
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
     print(out.name,out.stat().st_size,'bytes')
 if __name__=='__main__':main()

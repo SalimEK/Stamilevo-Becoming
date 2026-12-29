@@ -6,7 +6,7 @@ function open(query=''){
  const app={innerHTML:'',className:'',insertAdjacentHTML(){}};
  const c={console,TextEncoder,URL,URLSearchParams,Response,confirm:m=>(prompts.push(m),permit),alert:m=>alerts.push(m),
  FileReader:class {readAsText(file){this.result=file.text;this.onload()}},window:{scrollTo(){}},document:{addEventListener(){},getElementById:id=>id==='app'?app:null,querySelector:()=>null,querySelectorAll:()=>[]},navigator:{},
- location:{search:query,href:'http://localhost/Becoming/'+query},localStorage:{getItem:k=>(readKeys.push(k),memory.get(k)??null),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}};
+ location:{search:query,href:'http://localhost/Stamilevo-Becoming/'+query},localStorage:{getItem:k=>(readKeys.push(k),memory.get(k)??null),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}};
  vm.runInNewContext(source,c);return {c,app}
 }
 let {c,app}=open();
@@ -48,7 +48,7 @@ sampleMeal.title='Changed demo-only title';assert(c.hsave());assert.equal(memory
 c.exportBackup();assert(exported.name.startsWith('becoming-backup-'));assert.equal(exported.data.app,'Becoming');assert.equal(exported.data.schemaVersion,4);
 const backupBefore=memory.get('becoming_v1');const altered=JSON.parse(JSON.stringify(exported.data));altered.data.becoming.records.nutrition[0].title='Backup test';
 permit=false;c.restoreBackup({size:JSON.stringify(altered).length,text:JSON.stringify(altered)});assert.equal(memory.get('becoming_v1'),backupBefore);
-assert(prompts.at(-1).includes('Becoming will keep a local copy'));permit=true;
+assert(prompts.at(-1).includes('Stamilevo: Becoming will keep a local copy'));permit=true;
 c.restoreBackup({size:JSON.stringify(altered).length,text:JSON.stringify(altered)});
 assert.equal(JSON.parse(memory.get('becoming_v1_pre_restore')).raw,backupBefore);
 assert.equal(JSON.parse(memory.get('becoming_v1')).becoming.records.nutrition[0].title,'Backup test');
