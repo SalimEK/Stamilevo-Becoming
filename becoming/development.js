@@ -318,7 +318,9 @@
     if(r.kind==='wisdom')return typeof r.idea==='string'&&!!r.idea.trim();
     return !!(r.notes?.trim()||r.next?.trim());
   }
-  BECOMING_MODULES.development={
+  function notesChanged(B){return bInputsChanged(['bd-classic-notes','bd-classic-next','bd-insight-notes','bd-insight-next'])}
+  function leave(B){if((B.state.form||notesChanged(B))&&!bConfirmDiscard())return false;B.state.form=null;return true}
+  BECOMING_MODULES.development={leave,
     validateRecord,
     openDaily(B,day,stoic){const list=stoic?insights.filter(x=>x.topic==='Stoicism'):insights;const i=Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%list.length;B.state.tab='wisdom';B.state.form=null;B.state.insight=list[i].id;B.state.review=false;B.state.reveal=false;B.top();},
     title:'Self-Development',icon:'✦',description:'Learn continuously and practise what you learn.',
@@ -331,13 +333,13 @@
     action(B,a,button){
       const rs=B.records(),id=button.dataset.bid,r=rs.find(x=>x.id===id);
       try{
-        if(a==='tab'){B.state.form=null;B.state.insight=null;B.state.tab=button.dataset.btab;B.top();return;}
+        if(a==='tab'){if(!leave(B))return;B.state.form=null;B.state.insight=null;B.state.tab=button.dataset.btab;B.top();return;}
         if(a==='insight-topic'){B.state.topic=button.dataset.topic;B.refresh();return;}
         if(a==='insight-open'||a==='insight-review'){
           if(!insightById(id))return;
           B.state.tab='wisdom';B.state.insight=id;B.state.review=a==='insight-review'&&!!lessonRecord(rs,id);B.state.reveal=false;B.refresh();return;
         }
-        if(a==='insight-back'){B.state.insight=null;B.state.review=false;B.refresh();return;}
+        if(a==='insight-back'){if(notesChanged(B)&&!bConfirmDiscard())return;B.state.insight=null;B.state.review=false;B.refresh();return;}
         if(a==='insight-reveal'){B.state.reveal=true;B.refresh();return;}
         if(a==='insight-complete'){
           const x=insightById(id);if(!x)return;const old=lessonRecord(rs,id);
@@ -350,6 +352,7 @@
           if(B.save({id:'bd-review-'+id+'-'+B.today(),kind:'insight-review',lessonId:id,title:x.title,date:B.today(),interval,recall:a==='insight-again'?'again':'known'})){B.state.insight=null;B.state.review=false;B.refresh();}return;
         }
         if(a.startsWith('classic-')&&typeof PRAXIS_CLASSICS!=='undefined'){
+          if(['classic-book','classic-history','classic-prev','classic-next','classic-resume','classic-jump'].includes(a)&&notesChanged(B)&&!bConfirmDiscard())return;
           const books=PRAXIS_CLASSICS,key=books[B.state.classicBook]?B.state.classicBook:'marcus',book=books[key];
           const first=book.days.findIndex((_,i)=>!rs.some(r=>r.kind==='classic-day'&&r.bookId===key&&r.day===i+1));
           const pos=B.state.classicDay??(first<0?book.days.length-1:first);
@@ -366,7 +369,7 @@
           B.top();return;
         }
         if(a==='filter'){B.state.filter=button.dataset.bfilter;B.refresh();return;}
-        if(a==='cancel'){B.state.form=null;B.refresh();return;}
+        if(a==='cancel'){if(B.state.form&&!bConfirmDiscard())return;B.state.form=null;B.refresh();return;}
         if(a==='edit'&&r){edit(B,r);return;}
         if(a==='delete'&&r){B.remove(id);return;}
         if(a==='finish-book'&&r?.kind==='book'){B.save(Object.assign({},r,{status:'Finished'}));return;}

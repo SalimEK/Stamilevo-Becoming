@@ -314,5 +314,6 @@
     }
     return rows.every(function(x){return x&&str(x.exercise,100)&&x.exercise.trim()&&n(x.reps,1,1000,true)&&(x.weight===''||n(x.weight,0,2000,false))&&(!isPlan||(n(x.sets,1,50,true)&&(x.repsMax===undefined||x.repsMax===''||n(x.repsMax,x.reps,1000,true))&&(x.restSeconds===undefined||n(x.restSeconds,10,900,true))))})&&(!isPlan||rows.reduce(function(sum,r){return sum+r.sets},0)<=200)
   }
-  BECOMING_MODULES[MOD]={title:'Exercise & Fitness',icon:'🏋',description:'Plan workouts, record activity, recover and track your progress.',render:render,action:action,validateRecord:validateRecord};
+  function leave(B){const d=B.state.draft;if(!d){stopTimerUI();return true}if(!bConfirmDiscard())return false;stopTimerUI();B.state.page=d.kind==='plan'?'plans':d.kind==='exercise'?'library':'history';B.state.draft=null;B.state.pickerOpen=false;return true}
+  BECOMING_MODULES[MOD]={leave,title:'Exercise & Fitness',icon:'🏋',description:'Plan workouts, record activity, recover and track your progress.',render:render,action:action,validateRecord:validateRecord};
 })();

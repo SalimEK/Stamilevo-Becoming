@@ -84,6 +84,19 @@
       return 'Record at least one measure or a note before saving.';
     return '';
   }
+  function normalizeDraft(d){
+    const out={date:d.date,notes:String(d.notes||'').trim(),custom:(d.custom||[]).filter(m=>m.name||m.unit||String(m.value??'')!=='').map(m=>({name:String(m.name||'').trim(),unit:String(m.unit||'').trim(),value:canonical(m.value)}))};
+    function canonical(v){const s=String(v??'').trim();return s!==''&&Number.isFinite(Number(s))?String(Number(s)):s}
+    for(const k of [...NUMERIC.map(x=>x[0]),...Object.keys(SCALES)]){const v=canonical(d[k]);if(v!=='')out[k]=v}
+    return out;
+  }
+  function hasUnsaved(B){
+    const s=B.state;if(!s.draft)return false;
+    const d=document.getElementById('bw-date')?readDraft(B):s.draft;
+    const original=records(B).find(r=>r.id===d.id)||blank(B.today());
+    return JSON.stringify(normalizeDraft(d))!==JSON.stringify(normalizeDraft(original));
+  }
+  function leaveDraft(B){if(hasUnsaved(B)&&!bConfirmDiscard())return false;delete B.state.draft;B.state.bodyOpen=false;return true}
   function nav(B){
     const selected=B.state.tab||'checkin';
     return '<div class="b-actions" role="group" aria-label="Wellbeing views">'+
@@ -195,7 +208,7 @@
   function action(B,a,button){
     const data=button.dataset;
     if(a==='wellbeing-nav'){
-      if((B.state.tab||'checkin')==='checkin'&&document.getElementById('bw-date'))B.state.draft=readDraft(B);
+      if(data.tab===(B.state.tab||'checkin'))return;if(!leaveDraft(B))return;
       B.state.tab=data.tab;B.refresh();return;
     }
     if(a==='wellbeing-range'){
@@ -211,7 +224,7 @@
       if(B.remove(data.id)!==false&&B.state.draft?.id===data.id)delete B.state.draft;return;
     }
     if(a==='wellbeing-new'){
-      B.state.draft=clone(records(B).find(r=>r.date===B.today())||blank(B.today()));
+      if(!leaveDraft(B))return;B.state.draft=clone(records(B).find(r=>r.date===B.today())||blank(B.today()));
       B.state.bodyOpen=false;B.refresh();return;
     }
     if(a==='wellbeing-add-metric'||a==='wellbeing-remove-metric'){
@@ -255,6 +268,6 @@
   BECOMING_MODULES.wellbeing={
     title:'Health & Wellbeing',icon:'♡',description:'Sleep, mood, energy, stress and body measurements.',
     render(B){return nav(B)+(B.state.tab==='history'?history(B):B.state.tab==='trends'?trends(B):form(B))},
-    action,validateRecord
+    action,validateRecord,hasUnsaved,leave:leaveDraft
   };
 })();

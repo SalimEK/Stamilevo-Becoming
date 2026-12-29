@@ -30,7 +30,7 @@ function bCopy(){return JSON.parse(JSON.stringify(bData()))}
 function bNow(){return dk(new Date())}
 function bModuleName(k){return BECOMING_MODULES[k]?.title||k}
 function bRecords(k){return bData().records[k]||[]}
-function bSessions(k){return bRecords(k).filter(bIsActivity)}
+function bSessions(k){return bRecords(k).filter(r=>biSelect(k,r))}
 function bIsActivity(r){return ['session','checkin','intake','meal','water','practice','entry','reflection','gratitude','kindness','experience','reading','learning','activity','workout','cardio','Meditation','Breathing','Stoic reflection','Buddhist-inspired','insight','insight-review','classic-day'].includes(r.kind)}
 function bButton(label,action,extra=''){var cls='b-btn';extra=extra.replace(/class="([^"]*)"/g,(_,v)=>{cls+=' '+v;return ''});return '<button type="button" class="'+esc(cls)+'" data-baction="'+esc(action)+'" '+extra+'>'+esc(label)+'</button>'}
 function bCard(title,html){return '<section class="b-card"><h2>'+esc(title)+'</h2>'+html+'</section>'}
@@ -38,8 +38,21 @@ function bField(label,id,type,value,attrs=''){return '<label for="'+esc(id)+'">'
 function bValue(id){return document.getElementById(id)?.value||''}
 function bNotice(text){bMessage=String(text);var el=document.querySelector('.b-status');if(el)el.textContent=bMessage}
 function bRefresh(){render()}
-function bLeave(){if(bPage==='journal'&&!bjPersistCurrent())return false;if(bPage==='reflection'&&typeof leaveReview==='function'&&!leaveReview())return false;var m=BECOMING_MODULES[bPage];if(m?.leave)m.leave(bAPI(bPage));return true}
-function bGo(page){if(!bLeave())return;bPage=page;bMessage='';renderAtTop()}
+function bConfirmDiscard(){return confirm('Discard this unsaved entry or draft? Your saved records will not be changed.')}
+function bInputsChanged(ids){
+  return ids.some(id=>{const el=document.getElementById(id);if(!el)return false;
+    if(el.type==='checkbox'||el.type==='radio')return el.checked!==el.defaultChecked;
+    if(el.tagName==='SELECT'){const opts=Array.from(el.options||[]),initial=opts.filter(x=>x.defaultSelected);return String(el.value)!==String(initial.length?initial[initial.length-1].value:opts[0]?.value||'')}
+    return typeof el.defaultValue==='string'&&String(el.value)!==el.defaultValue;
+  })
+}
+function bLeave(committed=false){
+  if(bPage==='journal'&&!bjPersistCurrent())return false;
+  if(bPage==='reflection'&&typeof leaveReview==='function'&&!leaveReview())return false;
+  if(!committed&&['newjourney','editjourney','objective'].includes(bPage)&&!bConfirmDiscard())return false;
+  const m=BECOMING_MODULES[bPage];if(m?.leave&&m.leave(bAPI(bPage))===false)return false;return true;
+}
+function bGo(page,committed=false){if(!bLeave(committed))return false;bPage=page;bMessage='';renderAtTop();return true}
 function bReset(){updateLiveDate();bPage='dashboard';bMessage='';bJourneyId='';bInsightReturn=false;bjReturn='';bjFrom='';bjInsightRange=null;bjMode='day';bjDay=bNow();bjExpanded={}}
 function bWrite(data,log){var next=Object.assign({},HS,{becoming:data});if(log)next.log=log;if(!writeState(next,false)){bNotice(storageIssue||'Could not save.');return false}return true}
 function bEligible(h,day){if(!h||h.status!=='active'||day>bNow()||!validDay(day)||!['daily','weekly','weekdays'].includes(h.type)||h.slots?.length>1)return false;return due(h,pd(day))}
@@ -97,7 +110,10 @@ function bWindow(j,o){
   var start=j.start,end=j.end,now=bNow();if(o.period==='weekly'){var week=dk(mw(pd(now))),last=dk(addD(pd(week),6));start=start>week?start:week;end=end<last?end:last}
   return [start,end<now?end:now]
 }
+function bGoalMetrics(source){return source==='habit'?['days']:['task','manual'].includes(source)?['count']:['nutrition','wellbeing'].includes(source)?['count','days']:B_KEYS.includes(source)?['count','days','minutes']:[]}
+function bGoalMetricOptions(source,selected){const labels={count:'Activities / completions',days:'Practice days',minutes:'Minutes'},allowed=bGoalMetrics(source);return allowed.map(k=>bOpt(k,labels[k],allowed.includes(selected)?selected:allowed[0])).join('')}
 function bObjective(j,o){
+  if(!bGoalMetrics(o.source).includes(o.metric))return {value:0,detail:'Unsupported historical measure · edit this target to choose a supported measure.',disconnected:true};
   var range=bWindow(j,o),start=range[0],end=range[1],value=0,detail='',disconnected=false;
   if(o.source==='habit'){
     var h=HS.habits.find(x=>x.id===o.link);
@@ -117,8 +133,8 @@ function bObjective(j,o){
 }
 function bJourneyCard(j,compact){
   var objs=j.objectives||[],results=objs.map(o=>({o,p:bObjective(j,o)})),goal=biGoalSummary(results),reached=goal.reached;
-  return '<article class="b-journey"><div class="b-row"><div><h3>'+esc(j.title)+'</h3><p class="b-muted">'+esc(j.start)+' – '+esc(j.end)+(j.archived?' · Archived':'')+'</p></div><span class="b-pill">'+reached+'/'+goal.measured+' targets</span></div>'+ '<div class="bi-journey-progress">'+biRing(goal.ratio,'Journey progress','gold')+'<div><strong>'+ (goal.measured?'Target progress':'No measurable targets')+'</strong><p class="b-muted">'+goal.reached+' reached · '+goal.measured+' measurable'+(goal.unlinked?' · '+goal.unlinked+' unlinked':'')+'</p></div></div>'+
-    (compact?'':(j.why?'<p>'+esc(j.why)+'</p>':'')+objs.map(o=>{var p=bObjective(j,o);return '<div class="b-objective"><div class="b-row"><strong>'+esc(o.title)+'</strong><span>'+p.value+'/'+o.target+'</span></div><div class="b-track"><i style="width:'+Math.min(100,100*p.value/o.target)+'%"></i></div><p class="b-muted">'+esc(p.detail)+' · '+(o.period==='weekly'?'this week':'whole journey')+'</p>'+(o.source==='manual'?bButton(o.done?'Undo milestone':'Complete milestone','goal-toggle','data-j="'+esc(j.id)+'" data-o="'+esc(o.id)+'"'):'')+bButton('Edit target','goal-objective','data-j="'+esc(j.id)+'" data-o="'+esc(o.id)+'"')+'</div>'}).join(''))+
+  return '<article class="b-journey"><div class="b-row"><div><h3>'+esc(j.title)+'</h3><p class="b-muted">'+esc(j.start)+' – '+esc(j.end)+(j.archived?' · Archived':'')+'</p></div><span class="b-pill">'+reached+'/'+goal.measured+' targets</span></div>'+ '<div class="bi-journey-progress">'+biRing(goal.ratio,'Journey progress','gold')+'<div><strong>'+ (goal.measured?'Target progress':'No measurable targets')+'</strong><p class="b-muted">'+goal.reached+' reached · '+goal.measured+' measurable'+(goal.unlinked?' · '+goal.unlinked+' need review':'')+'</p></div></div>'+
+    (compact?'':(j.why?'<p>'+esc(j.why)+'</p>':'')+objs.map(o=>{var p=bObjective(j,o);return '<div class="b-objective"><div class="b-row"><strong>'+esc(o.title)+'</strong><span>'+ (p.disconnected?'—':p.value+'/'+o.target)+'</span></div><div class="b-track"><i style="width:'+Math.min(100,100*p.value/o.target)+'%"></i></div><p class="b-muted">'+esc(p.detail)+' · '+(o.period==='weekly'?'this week':'whole journey')+'</p>'+(o.source==='manual'?bButton(o.done?'Undo milestone':'Complete milestone','goal-toggle','data-j="'+esc(j.id)+'" data-o="'+esc(o.id)+'"'):'')+bButton('Edit target','goal-objective','data-j="'+esc(j.id)+'" data-o="'+esc(o.id)+'"')+'</div>'}).join(''))+
     (compact?bButton('Open journey','goal-open','data-j="'+esc(j.id)+'"'):'')+'</article>'
 }
 function bIcon(k){
@@ -143,7 +159,7 @@ function bObjectiveForm(j,o){
     bField('Target name','b-o-title','text',o?.title||'','maxlength="120" placeholder="Meditate 3 days a week"')+
     '<label for="b-o-source">Progress comes from</label><select id="b-o-source">'+sources.map(([v,l])=>bOpt(v,l,source)).join('')+'</select>'+
     '<div id="b-o-link-wrap"'+(opts.length?'':' hidden')+'><label for="b-o-link">Linked item</label><select id="b-o-link">'+bOpt('','Choose an existing item',o?.link||'')+opts.map(([v,l])=>bOpt(v,l,o?.link||'')).join('')+'</select></div>'+
-    '<label for="b-o-metric">Measure</label><select id="b-o-metric">'+[['count','Activities / completions'],['days','Practice days'],['minutes','Minutes']].map(([v,l])=>bOpt(v,l,o?.metric||'count')).join('')+'</select>'+
+    '<label for="b-o-metric">Measure</label><select id="b-o-metric">'+bGoalMetricOptions(source,o?.metric||'count')+'</select>'+(o&&!bGoalMetrics(source).includes(o.metric)?'<p class="b-muted">This older target has an unsupported measure. Choose a supported measure and save to include it in progress.</p>':'')+
     bField('Target amount','b-o-target','number',o?.target||1,'min="1" max="100000" step="1"')+
     '<label for="b-o-period">Period</label><select id="b-o-period">'+bOpt('total','Whole journey',o?.period||'total')+bOpt('weekly','Each calendar week',o?.period||'total')+'</select>'+
     '<p class="b-muted">Habit targets count completed days, not skips. To-do targets count completed dated tasks. Module targets use activity history; no double logging.</p>'+
@@ -252,7 +268,7 @@ function bInsights(){
     '<p class="b-muted bi-note">Active days count a date once if any pillar has an entry. Goal progress averages your active targets equally, capped at 100% each. Goals follow their own dates, not the selected chart period.</p>'+
     '<div class="b-actions">'+bButton('Manage goals','journeys','class="b-primary"')+'</div>');
   output+=bCard('My growth · progress by section','<div class="bi-ring-grid">'+modules.map(m=>{var g=biGoalSummary(targets.filter(t=>t.o.source===m.k));return biRingTile(bModuleName(m.k),g.measured?g.ratio:m.days/period,g.measured?'Goal progress · '+g.reached+' / '+g.measured+' reached':m.days+' / '+period+' days logged',m.k,g.measured?'gold':'green',(g.measured?m.days+' / '+period+' days logged':'No active targets')+(cfg.disabled.includes(m.k)?' · Hidden':''))}).join('')+
-    biRingTile('Goals & Journeys',goal.ratio,goal.measured?goal.reached+' / '+goal.measured+' targets reached':'No measurable targets','goals','gold',goal.unlinked?goal.unlinked+' unlinked target(s)':'Current goal windows')+
+    biRingTile('Goals & Journeys',goal.ratio,goal.measured?goal.reached+' / '+goal.measured+' targets reached':'No measurable targets','goals','gold',goal.unlinked?goal.unlinked+' target(s) need review':'Current goal windows')+
     biRingTile('Weekly reflection',weeks?Math.min(1,reviews.length/weeks):null,reviews.length+' / '+weeks+' weeks reviewed','reflection','green','Week starts in this period')+'</div><p class="b-muted bi-note">Gold rings show progress toward your own active targets. Burgundy rings show the proportion of days with entries when no target is set. Neither is a rating of your health or ability. Hidden pillars retain their history.</p>');
   output+=biDetails('overall','Activity trends',biChart('Log entries over time',combined,bins,r=>r.length,'',0)+'<p class="b-muted">Logged time adds session durations; overlapping sessions may count separately.</p>'+modules.map(m=>'<div class="b-row"><strong>'+esc(bModuleName(m.k))+'</strong><span>'+m.n+' entries</span></div>').join(''));
   var med=logs.meditation;
@@ -284,8 +300,8 @@ function bInsights(){
   var paired=practice.filter(r=>well.some(w=>w.date===r.date)).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
   if(paired.length)output+=bCard('Mental energy & recovery','<p class="b-muted">Recent cognitive practices and wellbeing check-ins that share a date. These are observations, not evidence of cause.</p>'+paired.map(r=>{var w=well.find(w=>w.date===r.date);return '<div class="b-row"><div><strong>'+esc(r.title||'Cognitive practice')+'</strong><br><small>'+esc(r.date)+'</small></div><div><small>Sleep '+esc(biFmt(w.sleep,' h'))+'<br>Energy '+esc(biFmt(w.energy,'/5'))+'</small></div></div>'}).join(''));
   output+=biDetails('goals','Goals & Journeys · current progress',biRing(goal.ratio,'Average current goal completion','gold')+biMetrics([[active.length,'Active now'],[goal.reached+' / '+goal.measured,'Measurable targets reached'],[upcoming.length,'Upcoming journeys'],[ended.length,'Ended journeys']])+
-    '<p class="b-muted">'+cfg.journeys.filter(j=>j.archived).length+' archived · '+goal.unlinked+' unlinked (excluded from progress) · Target windows follow each journey or calendar week, rather than the chart filter.</p>'+
-    (active.length?active.map(j=>'<article class="b-journey"><h3>'+esc(j.title)+'</h3><small>'+esc(j.start)+' – '+esc(j.end)+'</small>'+targets.filter(t=>t.j.id===j.id).map(t=>'<div class="b-objective"><div class="b-row"><strong>'+esc(t.o.title)+'</strong><span>'+esc(t.p.disconnected?'Not linked':t.p.value+' / '+t.o.target)+'</span></div><div class="b-track"><i style="width:'+Math.max(0,Math.min(100,100*t.p.value/t.o.target))+'%"></i></div><small>'+esc(t.o.period==='weekly'?'This week':'Whole journey')+'</small></div>').join('')+bButton('Open journey','goal-open','data-j="'+esc(j.id)+'"')+'</article>').join(''):'<p class="b-muted">No current journeys. Set a target to track what matters to you.</p>')+
+    '<p class="b-muted">'+cfg.journeys.filter(j=>j.archived).length+' archived · '+goal.unlinked+' need review (excluded from progress) · Target windows follow each journey or calendar week, rather than the chart filter.</p>'+
+    (active.length?active.map(j=>'<article class="b-journey"><h3>'+esc(j.title)+'</h3><small>'+esc(j.start)+' – '+esc(j.end)+'</small>'+targets.filter(t=>t.j.id===j.id).map(t=>'<div class="b-objective"><div class="b-row"><strong>'+esc(t.o.title)+'</strong><span>'+esc(t.p.disconnected?'Needs review':t.p.value+' / '+t.o.target)+'</span></div><div class="b-track"><i style="width:'+Math.max(0,Math.min(100,100*t.p.value/t.o.target))+'%"></i></div><small>'+esc(t.o.period==='weekly'?'This week':'Whole journey')+'</small></div>').join('')+bButton('Open journey','goal-open','data-j="'+esc(j.id)+'"')+'</article>').join(''):'<p class="b-muted">No current journeys. Set a target to track what matters to you.</p>')+
     '<div class="b-actions">'+bButton('Open Goals & Journeys','journeys')+'</div>');
   output+=biDetails('reflection','Becoming Journal',bjDashboardJournal(start,end,bins)+'<p class="b-muted">Period reviews are counted by their start date.</p><div class="b-actions">'+bButton('Open Journal','journal','data-from="dashboard"')+'</div>');
   return output
@@ -303,7 +319,7 @@ function bAction(a,button){
   if(privacyHidden||view!=='Becoming')return;
   var data=bCopy(),j=data.journeys.find(x=>x.id===button.dataset.j),m=BECOMING_MODULES[bPage];
   if(a==='b-back'&&bInsightReturn&&((bInsightReturn==='module'&&m)||bInsightReturn===bPage||(bInsightReturn==='journey'&&bPage==='journeys'))){bGo('insights');if(bPage==='insights')bInsightReturn=false;return}
-  if(a==='b-back'&&bjReturn===bPage){bjReturn='';bjInsightRange=null;bGo('journal');return}
+  if(a==='b-back'&&bjReturn===bPage){if(bGo('journal')){bjReturn='';bjInsightRange=null}return}
   if(a==='b-back'&&bPage==='journal'){var parent=bjFrom||'dashboard';bjReturn='';bjFrom='';bjInsightRange=null;bGo(parent);return}
   if(bPage==='journal'&&a.startsWith('journal-')){bjAction(a,button);return}
   if(a==='b-back'){bGo(['editjourney','objective'].includes(bPage)?'journey':['journey','newjourney'].includes(bPage)?'journeys':'dashboard');return}
@@ -322,7 +338,7 @@ function bAction(a,button){
     if(!title||title.length>120||!validDay(start)||!Number.isInteger(days)||days<1||days>3650){bNotice('Enter a journey name, valid date and duration of 1–3650 days.');return}
     var end=dk(addD(pd(start),days-1));if(!validDay(end)){bNotice('Choose an earlier start date.');return}
     var n={id:j?.id||uid(),title,why:bValue('b-j-why').trim().slice(0,1200),start,end,objectives:j?.objectives||[],archived:!!j?.archived};
-    data.journeys=j?data.journeys.map(x=>x.id===j.id?n:x):data.journeys.concat(n);if(bWrite(data)){bJourneyId=n.id;bGo('journey')}return;
+    data.journeys=j?data.journeys.map(x=>x.id===j.id?n:x):data.journeys.concat(n);if(bWrite(data)){bJourneyId=n.id;bGo('journey',true)}return;
   }
   if(j){
     bJourneyId=j.id;
@@ -333,7 +349,7 @@ function bAction(a,button){
     var o=j.objectives.find(x=>x.id===button.dataset.o);
     if(a==='goal-objective'){bStates.goals={objective:o};bGo('objective');return}
     if(a==='goal-toggle'&&o?.source==='manual'){o.done=!o.done;if(bWrite(data))render();return}
-    if(a==='goal-delete'&&o){if(!confirm('Delete this target? Its linked history stays.'))return;j.objectives=j.objectives.filter(x=>x.id!==o.id);if(bWrite(data))bGo('journey');return}
+    if(a==='goal-delete'&&o){if(!confirm('Delete this target? Its linked history stays.'))return;j.objectives=j.objectives.filter(x=>x.id!==o.id);if(bWrite(data))bGo('journey',true);return}
     if(a==='goal-save'){
       var title=bValue('b-o-title').trim(),source=bValue('b-o-source'),link=bValue('b-o-link'),metric=bValue('b-o-metric'),target=+bValue('b-o-target'),period=bValue('b-o-period');
       if(!title||title.length>120||!['manual','habit','task',...B_KEYS].includes(source)||!Number.isInteger(target)||target<1||target>100000){bNotice('Enter a target name and a positive target amount.');return}
@@ -342,9 +358,10 @@ function bAction(a,button){
         if(!(source==='habit'?HS.habits:HS.lists['To-do']).some(x=>x.id===link)){bNotice('Choose an existing linked item.');return}
         metric=source==='habit'?'days':'count'
       }else link='';
+      if(!bGoalMetrics(source).includes(metric)){bNotice('Choose a measure supported by this source.');return}
       var n={id:o?.id||uid(),title,source,link,metric,target,period,done:source==='manual'&&!!o?.done};
       j.objectives=o?j.objectives.map(x=>x.id===o.id?n:x):j.objectives.concat(n);
-      if(bWrite(data))bGo('journey');return
+      if(bWrite(data))bGo('journey',true);return
     }
   }
   if(m&&m.action)m.action(bAPI(bPage),a,button);
@@ -352,7 +369,7 @@ function bAction(a,button){
 document.addEventListener('click',function(e){var b=e.target.closest?.('button[data-baction]');if(b&&typeof view!=='undefined'&&view==='Becoming'){e.preventDefault();bAction(b.dataset.baction,b)}});
 document.addEventListener('change',function(e){
   if(typeof view==='undefined'||view!=='Becoming'||privacyHidden)return;
-  var t=e.target;if(t.id==='b-o-source'){var k=t.value,opts=k==='habit'?HS.habits.map(h=>[h.id,h.name+' · '+h.status]):k==='task'?HS.lists['To-do'].map(x=>[x.id,x.name]):[],wrap=document.getElementById('b-o-link-wrap');wrap.hidden=!opts.length;document.getElementById('b-o-link').innerHTML=bOpt('','Choose an existing item','')+opts.map(([v,l])=>bOpt(v,l,'')).join('');return}
+  var t=e.target;if(t.id==='b-o-source'){var k=t.value,opts=k==='habit'?HS.habits.map(h=>[h.id,h.name+' · '+h.status]):k==='task'?HS.lists['To-do'].map(x=>[x.id,x.name]):[],wrap=document.getElementById('b-o-link-wrap');wrap.hidden=!opts.length;document.getElementById('b-o-link').innerHTML=bOpt('','Choose an existing item','')+opts.map(([v,l])=>bOpt(v,l,'')).join('');const metric=document.getElementById('b-o-metric');if(metric)metric.innerHTML=bGoalMetricOptions(k,metric.value);return}
   if(t.dataset.bhabit){var k=t.dataset.bhabit,link=t.value,data=bCopy();if(!B_KEYS.includes(k))return;if(link&&!HS.habits.some(h=>h.id===link))return;if(link)data.habitLinks[k]=link;else delete data.habitLinks[k];if(bWrite(data))bNotice('Habit connection saved. New sessions will use this connection.')}
 });
 function bDemoData(day){
@@ -865,8 +882,8 @@ function bDemoReviewHistory(candidate,day){
   function action(B,a,button){
     const s=initial(B);
     if(a.startsWith('med-tab-')){
-      if(s.screen==='practice'&&s.timer?.running)pause(s.timer);
-      const tab=a.slice(8);if(!screens.includes(tab)||tab==='lesson')return;
+      const tab=a.slice(8);if(!screens.includes(tab)||tab==='lesson'||tab===s.screen)return;
+      if(s.screen==='practice'&&s.timer?.running)pause(s.timer);if(s.screen==='practice'&&!s.timer&&document.getElementById('bmed-practice'))s.config=capture(B);if(s.screen==='log'&&!bConfirmDiscard())return;if(s.screen==='log')s.logDraft=null;
       if(tab==='log')s.logDraft=null;s.screen=tab;B.refresh();return
     }
     if(a.startsWith('med-preset-')){
@@ -915,7 +932,7 @@ function bDemoReviewHistory(candidate,day){
     }
     if(a==='med-delete'){B.remove(button.dataset.record);return}
     if(a==='med-more'){s.historyLimit=(s.historyLimit||20)+20;B.refresh();return}
-    if(a==='med-log-back'){s.logDraft=null;s.screen='history';B.refresh();return}
+    if(a==='med-log-back'){if(!bConfirmDiscard())return;s.logDraft=null;s.screen='history';B.refresh();return}
     if(a==='med-save'){
       const date=B.value('bmed-date'),minutes=Number(B.value('bmed-actual')),p=getPractice(B.value('bmed-kind')),title=(B.value('bmed-title')||'').trim()||p.title,notes=(B.value('bmed-notes')||'').trim();
       if(!date||date>B.today()||!Number.isFinite(minutes)||minutes<.1||minutes>1440){
@@ -953,7 +970,7 @@ function bDemoReviewHistory(candidate,day){
   BECOMING_MODULES.meditation={title:'Meditation & Mindfulness',icon:'◉',description:'Practise calm, awareness and reflective attention.',render,action,validateRecord,
     voicePlan,summary(B){const s=period(B,7);return fmtMinutes(s.minutes)+' · '+s.sessions+' '+(s.sessions===1?'session':'sessions')+' this week'},
     // Core can call this when switching pages to immediately stop the sound/timer.
-    leave(B){const t=B.state.timer;if(t?.running)pause(t)}
+    leave(B){const s=initial(B);if(s.screen==='log'){if(!bConfirmDiscard())return false;s.logDraft=null;s.screen='history'}if(s.screen==='practice'&&!s.timer&&document.getElementById('bmed-practice'))s.config=capture(B);const t=s.timer;if(t?.running)pause(t);return true}
   };
 })();
 ;
@@ -1273,7 +1290,8 @@ function bDemoReviewHistory(candidate,day){
     }
     return rows.every(function(x){return x&&str(x.exercise,100)&&x.exercise.trim()&&n(x.reps,1,1000,true)&&(x.weight===''||n(x.weight,0,2000,false))&&(!isPlan||(n(x.sets,1,50,true)&&(x.repsMax===undefined||x.repsMax===''||n(x.repsMax,x.reps,1000,true))&&(x.restSeconds===undefined||n(x.restSeconds,10,900,true))))})&&(!isPlan||rows.reduce(function(sum,r){return sum+r.sets},0)<=200)
   }
-  BECOMING_MODULES[MOD]={title:'Exercise & Fitness',icon:'🏋',description:'Plan workouts, record activity, recover and track your progress.',render:render,action:action,validateRecord:validateRecord};
+  function leave(B){const d=B.state.draft;if(!d){stopTimerUI();return true}if(!bConfirmDiscard())return false;stopTimerUI();B.state.page=d.kind==='plan'?'plans':d.kind==='exercise'?'library':'history';B.state.draft=null;B.state.pickerOpen=false;return true}
+  BECOMING_MODULES[MOD]={leave,title:'Exercise & Fitness',icon:'🏋',description:'Plan workouts, record activity, recover and track your progress.',render:render,action:action,validateRecord:validateRecord};
 })();
 ;
 /* Copyright (c) 2026 Salim El Khoury. All Rights Reserved for proprietary material. Third-party rights and the applicable terms in LICENSE and legal/THIRD-PARTY.md prevail. */
@@ -1402,6 +1420,9 @@ function render(B){let s=B.state;
  if(s.screen==='ingredients')return B.card('Choose ingredient',btn(B,'‹ Back to recipe','ingredients-back'))+foodList(B);
  let tab=s.tab||'diary';return tabs(B)+(tab==='foods'?foodList(B):tab==='recipes'?recipes(B):tab==='insights'?insights(B):diary(B))
 }
+function editing(s){return ['foodForm','intakeForm','waterForm','recipeForm','ingredientForm','targetForm','ingredients'].includes(s.screen)}
+function clearEditor(s){for(const k of ['foodDraft','intakeDraft','waterDraft','recipeDraft','ingredientDraft','ingredientIndex','returnScreen'])delete s[k];s.screen='';s.recipePick=false;s.fromRecent=false}
+function leave(B){const s=B.state;if(editing(s)&&!bConfirmDiscard())return false;clearEditor(s);return true}
 function go(B,tab){B.state.fromRecent=false;B.state.tab=tab;B.state.screen='';B.state.recipePick=false;B.refresh()}
 function action(B,a,b){let s=B.state,id=b?.dataset?.id;
  switch(a){
@@ -1453,11 +1474,17 @@ function action(B,a,b){let s=B.state,id=b?.dataset?.id;
  case 'target-form':s.screen='targetForm';B.refresh();return;
  case 'save-targets':{let n=readNutrients(B),raw=clean(B.value('bn-water')),w=Number(raw||0);if(!n||!num(w)||w>100000){if(n)B.notice('Enter a valid water target.');return}s.screen='';s.tab='insights';if(!B.save({...target(B),kind:'target',title:'Daily targets',date:B.today(),nutrients:n,water:w}))s.screen='targetForm';return}
  case 'period':s.period=Number(id)===30?30:7;B.refresh();return;
- case 'back':if(s.screen==='intakeForm'&&s.fromRecent){s.fromRecent=false;s.screen='recent';B.refresh();return}if(s.screen==='foodForm'&&s.returnScreen==='ingredients'){s.screen='ingredients';B.refresh();return}s.screen='';s.recipePick=false;B.refresh();return;
+ case 'back':{
+  if(editing(s)&&!bConfirmDiscard())return;
+  if(s.screen==='intakeForm'&&s.fromRecent){delete s.intakeDraft;s.fromRecent=false;s.screen='recent';B.refresh();return}
+  if(s.screen==='ingredientForm'){delete s.ingredientDraft;delete s.ingredientIndex;s.screen='recipeForm';s.recipePick=false;B.refresh();return}
+  if(s.screen==='foodForm'&&s.returnScreen==='ingredients'){delete s.foodDraft;s.screen='ingredients';B.refresh();return}
+  clearEditor(s);B.refresh();return;
+ }
  case 'delete':{let r=B.records().find(x=>x.id===id);if(r&&['intake','water','food','recipe'].includes(r.kind))B.remove(id);return}
  }
 }
-BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hydration, nutrients and mindful nutrition.',render,action,validateRecord:validRecord,validRecord};
+BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hydration, nutrients and mindful nutrition.',render,action,validateRecord:validRecord,validRecord,leave};
 })();
 ;
 /* Copyright (c) 2026 Salim El Khoury. All Rights Reserved for proprietary material. Third-party rights and the applicable terms in LICENSE and legal/THIRD-PARTY.md prevail. */
@@ -1546,6 +1573,19 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
       return 'Record at least one measure or a note before saving.';
     return '';
   }
+  function normalizeDraft(d){
+    const out={date:d.date,notes:String(d.notes||'').trim(),custom:(d.custom||[]).filter(m=>m.name||m.unit||String(m.value??'')!=='').map(m=>({name:String(m.name||'').trim(),unit:String(m.unit||'').trim(),value:canonical(m.value)}))};
+    function canonical(v){const s=String(v??'').trim();return s!==''&&Number.isFinite(Number(s))?String(Number(s)):s}
+    for(const k of [...NUMERIC.map(x=>x[0]),...Object.keys(SCALES)]){const v=canonical(d[k]);if(v!=='')out[k]=v}
+    return out;
+  }
+  function hasUnsaved(B){
+    const s=B.state;if(!s.draft)return false;
+    const d=document.getElementById('bw-date')?readDraft(B):s.draft;
+    const original=records(B).find(r=>r.id===d.id)||blank(B.today());
+    return JSON.stringify(normalizeDraft(d))!==JSON.stringify(normalizeDraft(original));
+  }
+  function leaveDraft(B){if(hasUnsaved(B)&&!bConfirmDiscard())return false;delete B.state.draft;B.state.bodyOpen=false;return true}
   function nav(B){
     const selected=B.state.tab||'checkin';
     return '<div class="b-actions" role="group" aria-label="Wellbeing views">'+
@@ -1657,7 +1697,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
   function action(B,a,button){
     const data=button.dataset;
     if(a==='wellbeing-nav'){
-      if((B.state.tab||'checkin')==='checkin'&&document.getElementById('bw-date'))B.state.draft=readDraft(B);
+      if(data.tab===(B.state.tab||'checkin'))return;if(!leaveDraft(B))return;
       B.state.tab=data.tab;B.refresh();return;
     }
     if(a==='wellbeing-range'){
@@ -1673,7 +1713,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
       if(B.remove(data.id)!==false&&B.state.draft?.id===data.id)delete B.state.draft;return;
     }
     if(a==='wellbeing-new'){
-      B.state.draft=clone(records(B).find(r=>r.date===B.today())||blank(B.today()));
+      if(!leaveDraft(B))return;B.state.draft=clone(records(B).find(r=>r.date===B.today())||blank(B.today()));
       B.state.bodyOpen=false;B.refresh();return;
     }
     if(a==='wellbeing-add-metric'||a==='wellbeing-remove-metric'){
@@ -1717,7 +1757,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
   BECOMING_MODULES.wellbeing={
     title:'Health & Wellbeing',icon:'♡',description:'Sleep, mood, energy, stress and body measurements.',
     render(B){return nav(B)+(B.state.tab==='history'?history(B):B.state.tab==='trends'?trends(B):form(B))},
-    action,validateRecord
+    action,validateRecord,hasUnsaved,leave:leaveDraft
   };
 })();
 ;
@@ -2041,7 +2081,9 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
     if(r.kind==='wisdom')return typeof r.idea==='string'&&!!r.idea.trim();
     return !!(r.notes?.trim()||r.next?.trim());
   }
-  BECOMING_MODULES.development={
+  function notesChanged(B){return bInputsChanged(['bd-classic-notes','bd-classic-next','bd-insight-notes','bd-insight-next'])}
+  function leave(B){if((B.state.form||notesChanged(B))&&!bConfirmDiscard())return false;B.state.form=null;return true}
+  BECOMING_MODULES.development={leave,
     validateRecord,
     openDaily(B,day,stoic){const list=stoic?insights.filter(x=>x.topic==='Stoicism'):insights;const i=Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%list.length;B.state.tab='wisdom';B.state.form=null;B.state.insight=list[i].id;B.state.review=false;B.state.reveal=false;B.top();},
     title:'Self-Development',icon:'✦',description:'Learn continuously and practise what you learn.',
@@ -2054,13 +2096,13 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
     action(B,a,button){
       const rs=B.records(),id=button.dataset.bid,r=rs.find(x=>x.id===id);
       try{
-        if(a==='tab'){B.state.form=null;B.state.insight=null;B.state.tab=button.dataset.btab;B.top();return;}
+        if(a==='tab'){if(!leave(B))return;B.state.form=null;B.state.insight=null;B.state.tab=button.dataset.btab;B.top();return;}
         if(a==='insight-topic'){B.state.topic=button.dataset.topic;B.refresh();return;}
         if(a==='insight-open'||a==='insight-review'){
           if(!insightById(id))return;
           B.state.tab='wisdom';B.state.insight=id;B.state.review=a==='insight-review'&&!!lessonRecord(rs,id);B.state.reveal=false;B.refresh();return;
         }
-        if(a==='insight-back'){B.state.insight=null;B.state.review=false;B.refresh();return;}
+        if(a==='insight-back'){if(notesChanged(B)&&!bConfirmDiscard())return;B.state.insight=null;B.state.review=false;B.refresh();return;}
         if(a==='insight-reveal'){B.state.reveal=true;B.refresh();return;}
         if(a==='insight-complete'){
           const x=insightById(id);if(!x)return;const old=lessonRecord(rs,id);
@@ -2073,6 +2115,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
           if(B.save({id:'bd-review-'+id+'-'+B.today(),kind:'insight-review',lessonId:id,title:x.title,date:B.today(),interval,recall:a==='insight-again'?'again':'known'})){B.state.insight=null;B.state.review=false;B.refresh();}return;
         }
         if(a.startsWith('classic-')&&typeof PRAXIS_CLASSICS!=='undefined'){
+          if(['classic-book','classic-history','classic-prev','classic-next','classic-resume','classic-jump'].includes(a)&&notesChanged(B)&&!bConfirmDiscard())return;
           const books=PRAXIS_CLASSICS,key=books[B.state.classicBook]?B.state.classicBook:'marcus',book=books[key];
           const first=book.days.findIndex((_,i)=>!rs.some(r=>r.kind==='classic-day'&&r.bookId===key&&r.day===i+1));
           const pos=B.state.classicDay??(first<0?book.days.length-1:first);
@@ -2089,7 +2132,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
           B.top();return;
         }
         if(a==='filter'){B.state.filter=button.dataset.bfilter;B.refresh();return;}
-        if(a==='cancel'){B.state.form=null;B.refresh();return;}
+        if(a==='cancel'){if(B.state.form&&!bConfirmDiscard())return;B.state.form=null;B.refresh();return;}
         if(a==='edit'&&r){edit(B,r);return;}
         if(a==='delete'&&r){B.remove(id);return;}
         if(a==='finish-book'&&r?.kind==='book'){B.save(Object.assign({},r,{status:'Finished'}));return;}
@@ -2233,6 +2276,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
   }
   BECOMING_MODULES.relationships={
     validateRecord,
+    leave(B){if(B.state.form&&!bConfirmDiscard())return false;B.state.form=null;return true},
     title:'Relationships & Meaning',icon:'♡',description:'Make space for connection, gratitude and purpose.',
     render(B){if(B.state.form)return form(B);const rs=B.records();return tabs(B)+({today,purpose,history}[B.state.tab||'today']||today)(B,rs)},
     action(B,a,button){
@@ -2240,7 +2284,7 @@ BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hyd
       try{
         if(a==='tab'){B.state.tab=button.dataset.btab;B.state.form=null;B.refresh();return}
         if(a==='filter'){B.state.filter=button.dataset.bfilter;B.refresh();return}
-        if(a==='cancel'){B.state.form=null;B.refresh();return}
+        if(a==='cancel'){if(B.state.form&&!bConfirmDiscard())return;B.state.form=null;B.refresh();return}
         if(a==='edit'&&r){edit(B,r);return}
         if(a==='delete'&&r){B.remove(r.id);return}
         if(a==='toggle'&&r&&r.kind==='purpose'){B.save(Object.assign({},r,{done:!r.done}));return}
@@ -2493,7 +2537,13 @@ function validRecord(r){
  if(r.kind==='plan')return allowed(['days','minutes','domains'])&&whole(r.days,1,7)&&whole(r.minutes,1,120)&&Array.isArray(r.domains)&&r.domains.length>=1&&r.domains.length<=5&&new Set(r.domains).size===r.domains.length&&r.domains.every(domain);
  return false;
 }
-BECOMING_MODULES.cognition={
+function configurationChanged(B){const tab=B.state.tab||'training';
+ if(tab==='plan')return bInputsChanged(['cog-plan-days','cog-plan-minutes'])||Array.from(document.querySelectorAll('[data-cog-plan]')).some(x=>x.checked!==x.defaultChecked);
+ if(tab==='focus'&&!B.state.focus)return bInputsChanged(['cog-focus-title','cog-focus-min','cog-break-min','cog-focus-fatigue','cog-focus-energy','cog-log-fatigue','cog-log-energy','cog-log-time','cog-log-note']);
+ return false}
+function leave(B){const s=B.state,unsaved=!!(s.train||s.focus?.phase==='focus'||s.flash?.mode==='edit'||s.history?.edit||configurationChanged(B));
+ if(unsaved&&!bConfirmDiscard())return false;clearTimer();s.train=null;s.focus=null;if(s.flash?.mode==='edit')s.flash={};if(s.history?.edit)s.history={...s.history,edit:null};return true}
+BECOMING_MODULES.cognition={leave,
  validateRecord:validRecord, title:'Cognitive Fitness & Mental Sharpness',icon:'◉',description:'Reasoning, recall, attention, mental agility and sustainable focus.',
  render:function(B){
   var tab=B.state.tab||'training';
@@ -2503,7 +2553,8 @@ BECOMING_MODULES.cognition={
  var ds=button&&button.dataset||{},s=B.state.train,f=B.state.focus,r;
  switch(action){
  case 'tab':
-  if(!titles[ds.tab])return;
+  if(!titles[ds.tab]||ds.tab===(B.state.tab||'training'))return;
+  if(s||B.state.flash?.mode==='edit'||B.state.history?.edit||configurationChanged(B)){if(!leave(B))return}
   if(B.state.tab==='focus'&&f&&f.running){f.elapsed=Math.min(f.total,Date.now()-f.started);f.running=false;clearTimer()}
   B.state.tab=ds.tab;B.refresh();return;
  case 'start':
@@ -2524,7 +2575,7 @@ BECOMING_MODULES.cognition={
   B.state.train=null;if(!B.save(r)){B.state.train=s;B.refresh()}return;
  case 'flash-new':B.state.flash={mode:'edit'};B.refresh();return;
  case 'flash-edit':B.state.flash={mode:'edit',id:ds.id};B.refresh();return;
- case 'flash-cancel':B.state.flash={};B.refresh();return;
+ case 'flash-cancel':if(B.state.flash?.mode==='edit'&&!bConfirmDiscard())return;B.state.flash={};B.refresh();return;
  case 'flash-save':
   var old=B.records().find(function(x){return x.id===(B.state.flash||{}).id})||{},front=B.value('cog-front').trim(),back=B.value('cog-back').trim();
   if(!front||!back){B.notice('Enter a prompt and answer.');return}
@@ -2567,7 +2618,7 @@ BECOMING_MODULES.cognition={
   B.save(Object.assign({},p,{kind:'plan',title:'Cognitive training plan',date:B.today(),days:days,minutes:n,domains:areas}));return;
  case 'history-filter':B.state.history={filter:B.value('cog-history-filter')};B.refresh();return;
  case 'history-edit':B.state.history=Object.assign({},B.state.history,{edit:ds.id});B.refresh();return;
- case 'history-cancel':B.state.history=Object.assign({},B.state.history,{edit:null});B.refresh();return;
+ case 'history-cancel':if(B.state.history?.edit&&!bConfirmDiscard())return;B.state.history=Object.assign({},B.state.history,{edit:null});B.refresh();return;
  case 'history-save':
   var hs=B.state.history||{},rec=B.records().find(function(x){return x.id===hs.edit});if(!rec)return;
   var date=B.value('cog-edit-date'),title=B.value('cog-edit-title').trim(),mn=rec.kind==='session'?Number(B.value('cog-edit-min')):0;
@@ -3588,8 +3639,9 @@ function praxisUpdateBlockReason(){
   if(document.querySelector?.('dialog[open]'))return 'Close the open dialog before updating.';
   if(bStates.meditation?.timer||bStates.meditation?.logDraft)return 'Finish or cancel your meditation session first.';
   if(bStates.fitness?.draft)return 'Save or cancel your workout or fitness draft first.';
-  if(bStates.cognition?.focus||bStates.cognition?.train||bStates.cognition?.flash?.mode==='edit')return 'Finish or cancel cognitive practice first.';
-  if(Object.values(bStates).some(s=>s?.draft))return 'Save or cancel your Stamilevo: Becoming draft first.';
+  if(bStates.cognition?.focus?.phase==='focus'||bStates.cognition?.train||bStates.cognition?.flash?.mode==='edit'||bStates.cognition?.history?.edit)return 'Finish or cancel cognitive practice first.';
+  if(bStates.wellbeing?.draft&&BECOMING_MODULES.wellbeing.hasUnsaved(bAPI('wellbeing')))return 'Save or cancel your wellbeing check-in first.';
+  if(Object.entries(bStates).some(([k,s])=>k!=='wellbeing'&&s?.draft))return 'Save or cancel your Stamilevo: Becoming draft first.';
   return '';
 }
 function render(){
@@ -3632,7 +3684,7 @@ document.addEventListener('click',function(e){
   if(privacyHidden&&d.go&&d.go!=='Home'&&d.go!=='Settings')return;
   if(d.returnBecoming!==undefined&&view==='Settings'&&settingsReturnBecoming&&!privacyHidden){settingsReturnBecoming=false;view='Becoming';renderAtTop();return}
   if(d.go&&!['Home','Becoming','Settings','Custom lists','Habits','To-do'].includes(d.go))return;
-  if(d.go){if(view==='Notes'||d.go==='Notes')noteResetView();if(view==='Custom lists'||d.go==='Custom lists'){lookupMerge=null;lookupOpen=''}if(view==='Becoming'&&!bLeave())return;if(d.go==='Settings'&&view==='Becoming')settingsReturnBecoming=true;else if(d.go!=='Settings'&&d.go!=='Custom lists')settingsReturnBecoming=false;if(d.go==='Becoming'||d.go==='Home'){reviewMessage='';reviewOffset=0;bReset()}editListId=null;listEditorOpen=false;view=d.go==='Home'?'Becoming':d.go;medScreen='today';medLogDraft=null;render();window.scrollTo(0,0)}
+  if(d.go){if(view==='wiz'&&dr){if(!bConfirmDiscard())return;dr=null;editId=null}if(view==='To-do'&&listEditorOpen&&!bConfirmDiscard())return;if(view==='Notes'||d.go==='Notes')noteResetView();if(view==='Custom lists'||d.go==='Custom lists'){lookupMerge=null;lookupOpen=''}if(view==='Becoming'&&!bLeave())return;if(d.go==='Settings'&&view==='Becoming')settingsReturnBecoming=true;else if(d.go!=='Settings'&&d.go!=='Custom lists')settingsReturnBecoming=false;if(d.go==='Becoming'||d.go==='Home'){reviewMessage='';reviewOffset=0;bReset()}editListId=null;listEditorOpen=false;view=d.go==='Home'?'Becoming':d.go;medScreen='today';medLogDraft=null;render();window.scrollTo(0,0)}
   else if(d.step){sel=addD(sel,+d.step);render()}
   else if(d.day!==undefined){sel=addD(addD(sel,-((sel.getDay()+6)%7)),+d.day);render()}
   else if(d.today){today=mid(new Date());sel=today;render()}
@@ -3999,7 +4051,7 @@ function vld(){var h=dr;h.name=h.name.trim();
 function wact(a,i){var h=dr;
   if(a==='ftype'){h.type=i;if(i==='monthly'&&!h.mMode)h.mMode='';wmsg=''}
   else if(a==='ncat'){var v=lookupName(document.getElementById('nc').value),canonical=lookupCanonical('Habits',v);if(v&&!canonical){var err=lookupWrite('Habits','add','',v);if(err){wmsg=err;render();return}canonical=v}if(canonical){h.cat=canonical;wmsg=''}}
-  else if(a==='cancel'){dr=null;editId=null;wmsg='';view='Habits';renderAtTop();return}
+  else if(a==='cancel'){if(dr&&!bConfirmDiscard())return;dr=null;editId=null;wmsg='';view='Habits';renderAtTop();return}
   else if(a==='next'){wmsg=vld();if(wmsg){render();return}wst++;wmsg='';renderAtTop();return}
   else if(a==='back'){wst=Math.max(1,wst-1);wmsg='';renderAtTop();return}
   else if(a==='goto'){wst=+i;wmsg='';renderAtTop();return}
@@ -5168,7 +5220,7 @@ function gact(a,i,addToCalendar){
   editListId=a==='ge'?p[1]:null;if(k==='Medicine')beginMedDraft(L.find(function(x){return x.id===editListId}));listEditorOpen=true;dar=null;renderAtTop();focusListScreen('list-editor-title');return
  }
  else if(a==='gx'){
-  editListId=null;listEditorOpen=false;renderAtTop();focusSectionAdd();return
+  if(k==='To-do'&&listEditorOpen&&!bConfirmDiscard())return;editListId=null;listEditorOpen=false;renderAtTop();focusSectionAdd();return
  }
  else if(a==='ga'){
   if(!listEditorOpen||view!==k)return;

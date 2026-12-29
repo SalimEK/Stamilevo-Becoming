@@ -240,7 +240,13 @@ function validRecord(r){
  if(r.kind==='plan')return allowed(['days','minutes','domains'])&&whole(r.days,1,7)&&whole(r.minutes,1,120)&&Array.isArray(r.domains)&&r.domains.length>=1&&r.domains.length<=5&&new Set(r.domains).size===r.domains.length&&r.domains.every(domain);
  return false;
 }
-BECOMING_MODULES.cognition={
+function configurationChanged(B){const tab=B.state.tab||'training';
+ if(tab==='plan')return bInputsChanged(['cog-plan-days','cog-plan-minutes'])||Array.from(document.querySelectorAll('[data-cog-plan]')).some(x=>x.checked!==x.defaultChecked);
+ if(tab==='focus'&&!B.state.focus)return bInputsChanged(['cog-focus-title','cog-focus-min','cog-break-min','cog-focus-fatigue','cog-focus-energy','cog-log-fatigue','cog-log-energy','cog-log-time','cog-log-note']);
+ return false}
+function leave(B){const s=B.state,unsaved=!!(s.train||s.focus?.phase==='focus'||s.flash?.mode==='edit'||s.history?.edit||configurationChanged(B));
+ if(unsaved&&!bConfirmDiscard())return false;clearTimer();s.train=null;s.focus=null;if(s.flash?.mode==='edit')s.flash={};if(s.history?.edit)s.history={...s.history,edit:null};return true}
+BECOMING_MODULES.cognition={leave,
  validateRecord:validRecord, title:'Cognitive Fitness & Mental Sharpness',icon:'◉',description:'Reasoning, recall, attention, mental agility and sustainable focus.',
  render:function(B){
   var tab=B.state.tab||'training';
@@ -250,7 +256,8 @@ BECOMING_MODULES.cognition={
  var ds=button&&button.dataset||{},s=B.state.train,f=B.state.focus,r;
  switch(action){
  case 'tab':
-  if(!titles[ds.tab])return;
+  if(!titles[ds.tab]||ds.tab===(B.state.tab||'training'))return;
+  if(s||B.state.flash?.mode==='edit'||B.state.history?.edit||configurationChanged(B)){if(!leave(B))return}
   if(B.state.tab==='focus'&&f&&f.running){f.elapsed=Math.min(f.total,Date.now()-f.started);f.running=false;clearTimer()}
   B.state.tab=ds.tab;B.refresh();return;
  case 'start':
@@ -271,7 +278,7 @@ BECOMING_MODULES.cognition={
   B.state.train=null;if(!B.save(r)){B.state.train=s;B.refresh()}return;
  case 'flash-new':B.state.flash={mode:'edit'};B.refresh();return;
  case 'flash-edit':B.state.flash={mode:'edit',id:ds.id};B.refresh();return;
- case 'flash-cancel':B.state.flash={};B.refresh();return;
+ case 'flash-cancel':if(B.state.flash?.mode==='edit'&&!bConfirmDiscard())return;B.state.flash={};B.refresh();return;
  case 'flash-save':
   var old=B.records().find(function(x){return x.id===(B.state.flash||{}).id})||{},front=B.value('cog-front').trim(),back=B.value('cog-back').trim();
   if(!front||!back){B.notice('Enter a prompt and answer.');return}
@@ -314,7 +321,7 @@ BECOMING_MODULES.cognition={
   B.save(Object.assign({},p,{kind:'plan',title:'Cognitive training plan',date:B.today(),days:days,minutes:n,domains:areas}));return;
  case 'history-filter':B.state.history={filter:B.value('cog-history-filter')};B.refresh();return;
  case 'history-edit':B.state.history=Object.assign({},B.state.history,{edit:ds.id});B.refresh();return;
- case 'history-cancel':B.state.history=Object.assign({},B.state.history,{edit:null});B.refresh();return;
+ case 'history-cancel':if(B.state.history?.edit&&!bConfirmDiscard())return;B.state.history=Object.assign({},B.state.history,{edit:null});B.refresh();return;
  case 'history-save':
   var hs=B.state.history||{},rec=B.records().find(function(x){return x.id===hs.edit});if(!rec)return;
   var date=B.value('cog-edit-date'),title=B.value('cog-edit-title').trim(),mn=rec.kind==='session'?Number(B.value('cog-edit-min')):0;

@@ -123,6 +123,7 @@
   }
   BECOMING_MODULES.relationships={
     validateRecord,
+    leave(B){if(B.state.form&&!bConfirmDiscard())return false;B.state.form=null;return true},
     title:'Relationships & Meaning',icon:'♡',description:'Make space for connection, gratitude and purpose.',
     render(B){if(B.state.form)return form(B);const rs=B.records();return tabs(B)+({today,purpose,history}[B.state.tab||'today']||today)(B,rs)},
     action(B,a,button){
@@ -130,7 +131,7 @@
       try{
         if(a==='tab'){B.state.tab=button.dataset.btab;B.state.form=null;B.refresh();return}
         if(a==='filter'){B.state.filter=button.dataset.bfilter;B.refresh();return}
-        if(a==='cancel'){B.state.form=null;B.refresh();return}
+        if(a==='cancel'){if(B.state.form&&!bConfirmDiscard())return;B.state.form=null;B.refresh();return}
         if(a==='edit'&&r){edit(B,r);return}
         if(a==='delete'&&r){B.remove(r.id);return}
         if(a==='toggle'&&r&&r.kind==='purpose'){B.save(Object.assign({},r,{done:!r.done}));return}

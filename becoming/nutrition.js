@@ -124,6 +124,9 @@ function render(B){let s=B.state;
  if(s.screen==='ingredients')return B.card('Choose ingredient',btn(B,'‹ Back to recipe','ingredients-back'))+foodList(B);
  let tab=s.tab||'diary';return tabs(B)+(tab==='foods'?foodList(B):tab==='recipes'?recipes(B):tab==='insights'?insights(B):diary(B))
 }
+function editing(s){return ['foodForm','intakeForm','waterForm','recipeForm','ingredientForm','targetForm','ingredients'].includes(s.screen)}
+function clearEditor(s){for(const k of ['foodDraft','intakeDraft','waterDraft','recipeDraft','ingredientDraft','ingredientIndex','returnScreen'])delete s[k];s.screen='';s.recipePick=false;s.fromRecent=false}
+function leave(B){const s=B.state;if(editing(s)&&!bConfirmDiscard())return false;clearEditor(s);return true}
 function go(B,tab){B.state.fromRecent=false;B.state.tab=tab;B.state.screen='';B.state.recipePick=false;B.refresh()}
 function action(B,a,b){let s=B.state,id=b?.dataset?.id;
  switch(a){
@@ -175,9 +178,15 @@ function action(B,a,b){let s=B.state,id=b?.dataset?.id;
  case 'target-form':s.screen='targetForm';B.refresh();return;
  case 'save-targets':{let n=readNutrients(B),raw=clean(B.value('bn-water')),w=Number(raw||0);if(!n||!num(w)||w>100000){if(n)B.notice('Enter a valid water target.');return}s.screen='';s.tab='insights';if(!B.save({...target(B),kind:'target',title:'Daily targets',date:B.today(),nutrients:n,water:w}))s.screen='targetForm';return}
  case 'period':s.period=Number(id)===30?30:7;B.refresh();return;
- case 'back':if(s.screen==='intakeForm'&&s.fromRecent){s.fromRecent=false;s.screen='recent';B.refresh();return}if(s.screen==='foodForm'&&s.returnScreen==='ingredients'){s.screen='ingredients';B.refresh();return}s.screen='';s.recipePick=false;B.refresh();return;
+ case 'back':{
+  if(editing(s)&&!bConfirmDiscard())return;
+  if(s.screen==='intakeForm'&&s.fromRecent){delete s.intakeDraft;s.fromRecent=false;s.screen='recent';B.refresh();return}
+  if(s.screen==='ingredientForm'){delete s.ingredientDraft;delete s.ingredientIndex;s.screen='recipeForm';s.recipePick=false;B.refresh();return}
+  if(s.screen==='foodForm'&&s.returnScreen==='ingredients'){delete s.foodDraft;s.screen='ingredients';B.refresh();return}
+  clearEditor(s);B.refresh();return;
+ }
  case 'delete':{let r=B.records().find(x=>x.id===id);if(r&&['intake','water','food','recipe'].includes(r.kind))B.remove(id);return}
  }
 }
-BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hydration, nutrients and mindful nutrition.',render,action,validateRecord:validRecord,validRecord};
+BECOMING_MODULES.nutrition={title:'Nutrition',icon:'◉',description:'Meals, hydration, nutrients and mindful nutrition.',render,action,validateRecord:validRecord,validRecord,leave};
 })();

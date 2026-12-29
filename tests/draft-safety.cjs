@@ -1,0 +1,57 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const memory=new Map(),prompts=[];let fields={},permit=false;
+const app={innerHTML:'',className:'',insertAdjacentHTML(){}};
+const c={console,TextEncoder,URL,URLSearchParams,Response,confirm:m=>(prompts.push(m),permit),alert(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},
+window:{scrollTo(){}},document:{addEventListener(){},getElementById:id=>id==='app'?app:Object.hasOwn(fields,id)?fields[id]:null,querySelector:()=>null,querySelectorAll:()=>[]},
+navigator:{},location:{search:'',href:'http://localhost/Stamilevo-Becoming/'},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}};
+vm.createContext(c);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets','praxis-classics.js'),'utf8'),c);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),c);
+const day=c.bNow(),a=(action,dataset={})=>c.bAction(action,{dataset}),set=(values,defaults={})=>{fields=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,{value:String(v),defaultValue:String(defaults[k]??v)}]))},clear=()=>fields={};
+function leaveAndDiscard(expected){
+  const before=app.innerHTML,n=prompts.length;
+  permit=false;a('b-back');assert.equal(c.bPage,expected,'cancelled navigation remains in current editor');assert.equal(prompts.length,n+1);assert.equal(app.innerHTML,before,'cancelled navigation must not rerender');
+  permit=true;a('b-back');clear();assert.equal(c.bPage,'dashboard');assert.equal(c.praxisUpdateBlockReason(),'','discarded draft no longer blocks update');permit=false;
+}
+assert.equal(c.praxisUpdateBlockReason(),'');
+a('open-wellbeing');a('b-back');assert.equal(c.bPage,'dashboard');assert.equal(prompts.length,0,'merely opening clean wellbeing is not a draft');assert.equal(c.praxisUpdateBlockReason(),'');
+a('open-wellbeing');set({'bw-date':day,'bw-mood':4,'bw-sleep':7.5,'bw-notes':'saved note'});a('wellbeing-save');const saved=JSON.stringify(c.bRecords('wellbeing'));assert.equal(c.bRecords('wellbeing').length,1);a('b-back');clear();assert.equal(c.bPage,'dashboard');assert.equal(c.praxisUpdateBlockReason(),'','saved wellbeing check-in does not block updates');assert.equal(prompts.length,0);
+a('open-wellbeing');set({'bw-date':day,'bw-mood':2,'bw-sleep':7.5,'bw-notes':'typed change'},{'bw-mood':4,'bw-notes':'saved note'});
+const html=app.innerHTML;a('wellbeing-nav',{tab:'checkin'});assert.equal(app.innerHTML,html,'same tab must not rerender');
+const n=prompts.length;a('wellbeing-nav',{tab:'history'});assert.equal(prompts.length,n+1);assert.notEqual(c.bStates.wellbeing.tab,'history');assert.equal(fields['bw-notes'].value,'typed change');
+leaveAndDiscard('wellbeing');assert.equal(JSON.stringify(c.bRecords('wellbeing')),saved);
+console.log('PASS: clean/saved wellbeing does not lock updates; dirty check-in survives denied navigation and discard preserves saved record');
+a('open-fitness');a('fit-new-workout');set({'fit-title':'Typed workout','fit-type':'strength','fit-date':day,'fit-minutes':25,'fit-name-0':'Bench press','fit-reps-0':10,'fit-weight-0':20,'fit-notes':'typed'});
+leaveAndDiscard('fitness');assert.equal(c.bStates.fitness.draft,null);assert.equal(c.bRecords('fitness').length,0);
+a('open-meditation');a('med-tab-log');set({'bmed-title':'Typed meditation','bmed-date':day,'bmed-actual':12,'bmed-notes':'typed'});
+const beforeLog=app.innerHTML,nLog=prompts.length;a('med-tab-log');assert.equal(app.innerHTML,beforeLog);assert.equal(prompts.length,nLog);a('med-tab-history');assert.equal(c.bStates.meditation.screen,'log');
+leaveAndDiscard('meditation');assert.equal(c.bStates.meditation.logDraft,null);
+a('open-nutrition');a('quick-for-meal',{id:'Breakfast'});set({'bn-name':'Typed breakfast','bn-amount':1,'bn-meal':'Breakfast','bn-date':day});
+a('back');assert.equal(c.bStates.nutrition.screen,'intakeForm');leaveAndDiscard('nutrition');assert(!c.bStates.nutrition.intakeDraft);
+a('open-nutrition');a('recipe-template',{id:'tabbouleh'});let nr=c.bStates.nutrition.recipeDraft;let count=nr.ingredients.length;
+set({'bn-name':nr.title,'bn-servings':nr.servings,'bn-notes':nr.notes});a('pick-ingredient');a('choose-food',{id:'fdc-170567'});assert.equal(c.bStates.nutrition.screen,'ingredientForm');
+a('back');assert.equal(c.bStates.nutrition.screen,'ingredientForm');permit=true;a('back');clear();assert.equal(c.bStates.nutrition.screen,'recipeForm');assert.equal(c.bStates.nutrition.recipeDraft.ingredients.length,count);
+a('b-back');permit=false;assert.equal(c.bPage,'dashboard');
+a('open-relationships');a('new-gratitude');set({'br-date':day,'br-title':'Typed gratitude','br-gratitude':'Family'});a('cancel');assert(c.bStates.relationships.form);leaveAndDiscard('relationships');
+a('open-development');a('new-book');set({'bd-title':'Typed book','bd-date':day});a('cancel');assert(c.bStates.development.form);leaveAndDiscard('development');
+a('open-development');a('tab',{btab:'classics'});set({'bd-classic-notes':'Typed note','bd-classic-next':''},{'bd-classic-notes':''});const originalPos=c.bStates.development.classicDay;a('classic-next');assert.equal(c.bStates.development.classicDay,originalPos);leaveAndDiscard('development');
+a('open-cognition');a('tab',{tab:'flash'});a('flash-new');set({'cog-front':'Typed question','cog-back':'Typed answer'});a('flash-cancel');assert.equal(c.bStates.cognition.flash.mode,'edit');leaveAndDiscard('cognition');
+assert.equal(c.bRecords('fitness').length+c.bRecords('nutrition').length+c.bRecords('meditation').length+c.bRecords('relationships').length+c.bRecords('development').length+c.bRecords('cognition').length,0);
+console.log('PASS: workout, meditation, meal/recipe, relationship, learning/reading and cognition editors warn; denied navigation preserves editor; explicit discard clears update guards');
+a('journeys');a('journey-new');set({'b-j-title':'Goal test','b-j-start':day,'b-j-duration':7,'b-j-why':'audit'});const goalPrompts=prompts.length;a('journey-save');clear();assert.equal(c.bPage,'journey');assert.equal(prompts.length,goalPrompts,'successful save must not prompt to discard');
+let j=c.bData().journeys[0];a('goal-objective',{j:j.id});assert.deepEqual(Array.from(c.bGoalMetrics('nutrition')),['count','days']);assert.deepEqual(Array.from(c.bGoalMetrics('wellbeing')),['count','days']);
+set({'b-o-title':'Invalid test','b-o-source':'nutrition','b-o-metric':'minutes','b-o-target':1,'b-o-period':'total'});a('goal-save',{j:j.id});assert.equal(c.bData().journeys[0].objectives.length,0);assert(c.bMessage.includes('supported'));
+set({'b-o-title':'Log food','b-o-source':'nutrition','b-o-metric':'count','b-o-target':1,'b-o-period':'total'});a('goal-save',{j:j.id});clear();assert.equal(c.bPage,'journey');j=c.bData().journeys[0];assert.equal(j.objectives[0].metric,'count');
+const data=c.bCopy();data.journeys[0].objectives[0].metric='minutes';assert(c.bWrite(data),'old unsupported goals remain valid data');j=c.bData().journeys[0];
+const old=c.bObjective(j,j.objectives[0]);assert(old.disconnected);assert(old.detail.includes('edit this target'));assert.equal(c.biGoalSummary([{o:j.objectives[0],p:old}]).ratio,null);
+a('goal-objective',{j:j.id,o:j.objectives[0].id});assert(app.innerHTML.includes('older target has an unsupported measure'));assert(!app.innerHTML.includes('<option value="minutes"'));set({'b-o-title':'Log food','b-o-source':'nutrition','b-o-metric':'days','b-o-target':1,'b-o-period':'total'});a('goal-save',{j:j.id,o:j.objectives[0].id});clear();assert.equal(c.bData().journeys[0].objectives[0].metric,'days');
+assert(c.bSave('development',{date:day,kind:'wisdom',title:'Idea',idea:'A thought'}));assert(c.bSessions('development').some(x=>x.kind==='wisdom'));
+assert(c.bSave('fitness',{date:day,kind:'recovery',title:'Rest',activity:'recovery',minutes:0,distance:'',sets:[],notes:''}));assert(c.bSessions('fitness').some(x=>x.kind==='recovery'));
+assert(c.prepareBackup({app:'Becoming',schemaVersion:4,data:c.HS}));
+console.log('PASS: source-specific goal measures, legacy correction without deleting history, goal activity definitions match dashboard, valid backup compatibility');
+permit=true;c.bGo('dashboard');permit=false;
+a('open-cognition');a('tab',{tab:'plan'});set({'cog-plan-minutes':18},{'cog-plan-minutes':5});a('tab',{tab:'history'});assert.equal(c.bStates.cognition.tab,'plan');leaveAndDiscard('cognition');
+c.view='Habits';c.render();c.act('new');assert.equal(c.view,'wiz');c.dr.name='Typed habit';permit=false;c.wact('cancel');assert.equal(c.view,'wiz');assert.equal(c.dr.name,'Typed habit');permit=true;c.wact('cancel');assert.equal(c.view,'Habits');assert.equal(c.dr,null);
+c.view='To-do';c.render();c.gact('gnew','To-do');assert(c.listEditorOpen);permit=false;c.gact('gx','To-do');assert(c.listEditorOpen);permit=true;c.gact('gx','To-do');assert(!c.listEditorOpen);
+console.log('PASS: additional cognitive plan, Growth Habits wizard and Growth Actions editor guard unsaved exits');

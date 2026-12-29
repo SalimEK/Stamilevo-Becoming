@@ -324,8 +324,8 @@
   function action(B,a,button){
     const s=initial(B);
     if(a.startsWith('med-tab-')){
-      if(s.screen==='practice'&&s.timer?.running)pause(s.timer);
-      const tab=a.slice(8);if(!screens.includes(tab)||tab==='lesson')return;
+      const tab=a.slice(8);if(!screens.includes(tab)||tab==='lesson'||tab===s.screen)return;
+      if(s.screen==='practice'&&s.timer?.running)pause(s.timer);if(s.screen==='practice'&&!s.timer&&document.getElementById('bmed-practice'))s.config=capture(B);if(s.screen==='log'&&!bConfirmDiscard())return;if(s.screen==='log')s.logDraft=null;
       if(tab==='log')s.logDraft=null;s.screen=tab;B.refresh();return
     }
     if(a.startsWith('med-preset-')){
@@ -374,7 +374,7 @@
     }
     if(a==='med-delete'){B.remove(button.dataset.record);return}
     if(a==='med-more'){s.historyLimit=(s.historyLimit||20)+20;B.refresh();return}
-    if(a==='med-log-back'){s.logDraft=null;s.screen='history';B.refresh();return}
+    if(a==='med-log-back'){if(!bConfirmDiscard())return;s.logDraft=null;s.screen='history';B.refresh();return}
     if(a==='med-save'){
       const date=B.value('bmed-date'),minutes=Number(B.value('bmed-actual')),p=getPractice(B.value('bmed-kind')),title=(B.value('bmed-title')||'').trim()||p.title,notes=(B.value('bmed-notes')||'').trim();
       if(!date||date>B.today()||!Number.isFinite(minutes)||minutes<.1||minutes>1440){
@@ -412,6 +412,6 @@
   BECOMING_MODULES.meditation={title:'Meditation & Mindfulness',icon:'◉',description:'Practise calm, awareness and reflective attention.',render,action,validateRecord,
     voicePlan,summary(B){const s=period(B,7);return fmtMinutes(s.minutes)+' · '+s.sessions+' '+(s.sessions===1?'session':'sessions')+' this week'},
     // Core can call this when switching pages to immediately stop the sound/timer.
-    leave(B){const t=B.state.timer;if(t?.running)pause(t)}
+    leave(B){const s=initial(B);if(s.screen==='log'){if(!bConfirmDiscard())return false;s.logDraft=null;s.screen='history'}if(s.screen==='practice'&&!s.timer&&document.getElementById('bmed-practice'))s.config=capture(B);const t=s.timer;if(t?.running)pause(t);return true}
   };
 })();
