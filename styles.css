@@ -1991,5 +1991,28 @@ h1{background:linear-gradient(90deg,#2F6FE4,#7C5CE0);-webkit-background-clip:tex
 @media(max-width:360px){#app:not(.fit) .b-dashboard .becoming-root-header .section-subtitle{padding-left:43px}}
 .praxis-legal-brand strong{font-size:clamp(17px,5vw,29px);overflow-wrap:anywhere}
 
-/* Crisp silver-chrome lettering across the family, without a blurred glow. */
-.becoming-root-header .becoming-brand-prefix{font-size:14px;background:linear-gradient(180deg,#ffffff 5%,#f8fbff 35%,#bdcddd 69%,#8094ac 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#dce7f0;-webkit-text-stroke:.45px #526981;text-shadow:0 .5px 0 #465d79}
+
+/* Stamilevo family mastheads: Option 1, balanced dark slate and crisp silver.
+   The Becoming dashboard alone has the shared blue upper canvas; the body and
+   the individual section palettes remain the original Becoming colors. */
+:root:has(#app .becoming-root-header),:root:has(#app .stamilevo-startup-brand),:root:has(#app.fit .stamilevo-brand-lockup){
+ background:#e6f0fe linear-gradient(180deg,#C7DCF8 0px,#C7DCF8 calc(var(--praxis-top-clearance,0px) + 46px),#e6f0fe calc(var(--praxis-top-clearance,0px) + 125px)) no-repeat!important
+}
+.stamilevo-brand-lockup,.stamilevo-startup-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.stamilevo-startup-brand{padding:20px 12px 8px}
+.stamilevo-mark{display:block;flex:none;width:40px;height:40px;border-radius:9px;object-fit:contain}
+.stamilevo-brand-stack{display:block;min-width:0;flex:0 1 auto}
+.stamilevo-brand-stack h1,.stamilevo-startup-brand h1{display:block;margin:0!important;padding:0!important;line-height:0!important;min-height:0!important;background:none!important}
+.stamilevo-wordmark{display:block;flex:none;width:135px;max-width:100%;height:auto;aspect-ratio:142/45;object-fit:contain}
+.stamilevo-tagline,.becoming p.stamilevo-tagline{font:400 11px/1.15 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;letter-spacing:0;white-space:nowrap;margin:0!important;color:#29465f!important;text-shadow:none}
+#app:not(.fit) .becoming-root-header .becoming-brand-title{display:block;min-height:0;line-height:0;margin:0}
+#app:not(.fit) .becoming-root-header{min-height:56px;column-gap:8px;row-gap:2px}
+#app:not(.fit) .becoming-root-header .section-subtitle{grid-column:1/-1;display:block;padding:0;margin:2px 0 0}
+#app.fit .stamilevo-brand-lockup{gap:8px}
+:root .praxis-legal .praxis-legal-brand{background:linear-gradient(180deg,#C7DCF8,#e6f0fe)!important;color:#29465f;gap:8px;padding:12px}
+.praxis-legal-brand img.stamilevo-mark{width:40px;height:40px}
+.praxis-legal-brand img.stamilevo-wordmark{width:135px;height:auto}
+@media(max-width:360px){
+ .stamilevo-wordmark{width:min(135px,37vw)}
+ #app:not(.fit) .becoming-root-header{column-gap:4px}
+}

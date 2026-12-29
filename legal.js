@@ -151,8 +151,10 @@ const PraxisLegalPreview={"sha256":"ed6a869133a8756e85baa916cb939fe49e917f392d7a
     const title = el('h1', required ? 'Review the Stamilevo: Becoming terms' : 'Legal documents & acceptance history');
     title.id = 'praxis-legal-title'; panel.setAttribute('aria-labelledby',title.id);
     const brand=el('header');brand.className='praxis-legal-brand';
-    const logo=el('img');logo.src='./assets/becoming-circle-mark.svg';logo.alt='';
-    const branding=el('div');branding.append(el('strong','Stamilevo: Becoming'),el('p','Your potential, in motion.'));
+    const logo=el('img');logo.className='stamilevo-mark';logo.src='./assets/becoming-app-icon-192.png';logo.alt='';
+    const branding=el('div');branding.className='stamilevo-brand-stack';
+    const wordmark=el('img');wordmark.className='stamilevo-wordmark';wordmark.src='./assets/stamilevo-becoming-wordmark.svg';wordmark.alt='Stamilevo: Becoming';
+    const tagline=el('p','Your potential, in motion.');tagline.className='stamilevo-tagline';branding.append(wordmark,tagline);
     brand.append(logo,branding);panel.append(brand);
     const heading=el('div');heading.className='praxis-legal-heading';heading.append(title);
     if(!required){

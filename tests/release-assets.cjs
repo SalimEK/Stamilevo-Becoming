@@ -31,7 +31,7 @@ assert.ok(worker.includes(font), 'local wordmark is cached for offline use');
 assert.ok(read('.github/workflows/pages.yml').includes(font.slice(2)), 'local wordmark is included in the published artifact');
 const mark = './assets/becoming-circle-mark.svg';
 assert.ok(html.includes(mark), 'favicon references the brand mark');
-assert.ok(read('app.js').includes(mark), 'Home references the same brand mark');
+assert.ok(read('app.js').includes('./assets/becoming-app-icon-192.png'), 'Home references the approved installation icon');
 const touchIcon = './assets/becoming-app-icon-180.png';
 assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="' + touchIcon + '"'), 'iPhone install icon is linked');
 assert.deepEqual(manifest.icons.map(x => x.sizes), ['192x192', '512x512']);
@@ -51,4 +51,12 @@ assert.ok(worker.includes('./assets/Becoming-Legal-Package.pdf'), 'the legal PDF
 assert.ok(read('.github/workflows/pages.yml').includes('assets/Becoming-Legal-Package.pdf'), 'the legal PDF is published');
 console.log('PASS: versions, scope and startup content policy match the release');
 
-assert(worker.includes('./assets/becoming-wordmark.svg'));assert(read('.github/workflows/pages.yml').includes('assets/becoming-wordmark.svg'));assert(read('app.js').includes('becoming-wordmark.svg')&&read('app.js').includes('becoming-brand-title'));
+assert(worker.includes('./assets/becoming-wordmark.svg'));assert(read('.github/workflows/pages.yml').includes('assets/becoming-wordmark.svg'));assert(read('app.js').includes('stamilevo-becoming-wordmark.svg')&&read('app.js').includes('becoming-brand-title'));
+const familyMark='./assets/stamilevo-becoming-wordmark.svg';
+assert(html.includes(familyMark));
+assert(worker.includes(familyMark));
+assert(read('.github/workflows/pages.yml').includes(familyMark.slice(2)));
+assert(read('assets/stamilevo-becoming-wordmark.svg').includes('aria-label="Stamilevo: Becoming"'));
+assert.equal(manifest.theme_color,'#C7DCF8');
+assert(html.includes('name="theme-color" content="#C7DCF8"'));
+assert(read('styles.css').includes('linear-gradient(180deg,#C7DCF8 0px'));

@@ -4,7 +4,7 @@
 // A complete, coherent release waits until all old windows close OR a user
 // explicitly requests activation from the only open Stamilevo: Becoming window.
 // Match these versioned asset URLs to index.html.
-const RELEASE = '7';
+const RELEASE = '8';
 const scope = new URL(self.registration.scope);
 const asset = path => new URL(path, scope).href;
 // Keep the original cache prefix so this release can retire the previous cache.
@@ -12,13 +12,13 @@ const PREFIX = 'becoming-shell:' + scope.href + ':';
 const CACHE = PREFIX + RELEASE;
 const HOME = asset('./');
 const INDEX = asset('./index.html');
-const CSS = asset('./styles.css?v=7');
-const APP = asset('./app.js?v=7');
-const LEGAL = asset('./legal.js?v=7');
-const TEXTS = asset('./legal-texts.js?v=7');
+const CSS = asset('./styles.css?v=8');
+const APP = asset('./app.js?v=8');
+const LEGAL = asset('./legal.js?v=8');
+const TEXTS = asset('./legal-texts.js?v=8');
 const LEGAL_PDF = asset('./assets/Becoming-Legal-Package.pdf');
-const CLASSICS=asset('./assets/praxis-classics.js?v=7');
-const ASSETS = new Set([CLASSICS, CSS, APP, LEGAL, TEXTS, LEGAL_PDF, asset('./manifest.webmanifest'), asset('./assets/praxis-wordmark.ttf'), asset('./assets/becoming-wordmark.ttf'), asset('./assets/becoming-wordmark.svg'),
+const CLASSICS=asset('./assets/praxis-classics.js?v=8');
+const ASSETS = new Set([CLASSICS, CSS, APP, LEGAL, TEXTS, LEGAL_PDF, asset('./manifest.webmanifest'), asset('./assets/praxis-wordmark.ttf'), asset('./assets/becoming-wordmark.ttf'), asset('./assets/becoming-wordmark.svg'), asset('./assets/stamilevo-becoming-wordmark.svg'),
   asset('./assets/becoming-circle-mark.svg'), asset('./assets/becoming-app-icon-180.png'), asset('./assets/becoming-app-icon-192.png'), asset('./assets/becoming-app-icon-512.png')]);
 
 self.addEventListener('install', event => {
@@ -34,7 +34,7 @@ self.addEventListener('install', event => {
       }));
       for (const url of [HOME, INDEX]) {
         const html = await (await cache.match(url)).text();
-        if (!html.includes('./assets/praxis-classics.js?v=7') || !html.includes('./styles.css?v=7') || !html.includes('./app.js?v=7') || !html.includes('./legal.js?v=7') || !html.includes('./legal-texts.js?v=7') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
+        if (!html.includes('./assets/praxis-classics.js?v=8') || !html.includes('./styles.css?v=8') || !html.includes('./app.js?v=8') || !html.includes('./legal.js?v=8') || !html.includes('./legal-texts.js?v=8') || !html.includes('name="praxis-build" content="'+RELEASE+'"')) {
           throw new Error('Stamilevo: Becoming release has not finished propagating.');
         }
       }
