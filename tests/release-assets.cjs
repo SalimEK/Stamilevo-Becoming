@@ -21,6 +21,8 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert.equal(manifest.scope, './');
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.name, 'Stamilevo: Becoming');
+assert.equal(manifest.short_name, manifest.name, 'even compact installation label uses the full brand name');
+assert.ok(html.includes('name="apple-mobile-web-app-title" content="Stamilevo: Becoming"'));
 assert.equal(manifest.description, 'Your potential, in motion.');
 assert.ok(html.includes('<title>Stamilevo: Becoming</title>'));
 const font = './assets/praxis-wordmark.ttf';
